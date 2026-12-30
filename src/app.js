@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { getChallenge, listPublicChallenges, totalPossiblePoints } from "./challenges.js";
-import { labPages, lookupStaff, simulateShopLogin } from "./lab-pages.js";
+import { labPages, lookupStaff, simulateHelpBot, simulateShopLogin } from "./lab-pages.js";
 import { validatePlayerName, publicPlayer } from "./players.js";
 import { applySubmission, buildLeaderboard } from "./scoring.js";
 import {
@@ -267,6 +267,82 @@ export function createApp(options = {}) {
 
   app.get("/lab/invoice-chain", (_req, res) => {
     res.type("html").send(labPages.invoiceChain());
+  });
+
+  app.get("/lab/cloud-policy", (_req, res) => {
+    res.type("html").send(labPages.cloudPolicy());
+  });
+
+  app.get("/lab/cloud-policy/bucket-policy.json", (_req, res) => {
+    sendAsset(res, "bucket-policy.json", "application/json");
+  });
+
+  app.get("/lab/cloud-keyfile/", (_req, res) => {
+    res.type("html").send(labPages.cloudKeyHome());
+  });
+
+  app.get("/lab/cloud-keyfile/readme.txt", (_req, res) => {
+    res.type("text/plain").send("Deploy notes for the fictional bakery site.\n");
+  });
+
+  app.get("/lab/cloud-keyfile/cloud-keys.txt", (_req, res) => {
+    sendAsset(res, "cloud-keys.txt", "text/plain; charset=utf-8");
+  });
+
+  app.get("/lab/mail-share", (_req, res) => {
+    res.type("html").send(labPages.mailShare());
+  });
+
+  app.get("/lab/drive-share", (_req, res) => {
+    res.type("html").send(labPages.driveShare());
+  });
+
+  app.get("/lab/password-spray", (_req, res) => {
+    res.type("html").send(labPages.passwordSpray());
+  });
+
+  app.get("/lab/password-spray/spray.log", (_req, res) => {
+    sendAsset(res, "spray.log", "text/plain; charset=utf-8");
+  });
+
+  app.get("/lab/mfa-push", (_req, res) => {
+    res.type("html").send(labPages.mfaPush());
+  });
+
+  app.get("/lab/mfa-push/mfa.log", (_req, res) => {
+    sendAsset(res, "mfa.log", "text/plain; charset=utf-8");
+  });
+
+  app.get("/lab/log-hunt", (_req, res) => {
+    res.type("html").send(labPages.logHunt());
+  });
+
+  app.get("/lab/log-hunt/day.log", (_req, res) => {
+    sendAsset(res, "day.log", "text/plain; charset=utf-8");
+  });
+
+  app.get("/lab/sample-triage", (_req, res) => {
+    res.type("html").send(labPages.sampleTriage());
+  });
+
+  app.get("/lab/sample-triage/invoice-viewer.txt", (_req, res) => {
+    sendAsset(res, "invoice-viewer.txt", "text/plain; charset=utf-8");
+  });
+
+  app.get("/lab/pocket-app", (_req, res) => {
+    res.type("html").send(labPages.pocketApp());
+  });
+
+  app.get("/lab/pocket-app/strings.txt", (_req, res) => {
+    sendAsset(res, "pocket-strings.txt", "text/plain; charset=utf-8");
+  });
+
+  app.get("/lab/help-bot", (_req, res) => {
+    res.type("html").send(labPages.helpBot());
+  });
+
+  app.post("/lab/help-bot", (req, res) => {
+    res.type("html").send(labPages.helpBot(simulateHelpBot(req.body?.prompt)));
   });
 
   app.use(express.static(publicDir, { index: "index.html", fallthrough: true }));

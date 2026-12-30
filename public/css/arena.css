@@ -166,6 +166,7 @@ main { padding: 28px; max-width: 1180px; margin: 0 auto; }
 .cat-Crypto { color: var(--crypto); }
 .cat-Forensics { color: var(--forensics); }
 .cat-OSINT { color: var(--osint); }
+.cat-Cloud, .cat-Workspace, .cat-Identity, .cat-Logs, .cat-Triage, .cat-Mobile, .cat-AI { color: #d4b15a; }
 
 .boardPreview, .panel, .challengeDetail, .boardTable {
   background: var(--panel);

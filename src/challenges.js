@@ -1,4 +1,16 @@
-export const CATEGORIES = ["Web", "Crypto", "Forensics", "OSINT"];
+export const CATEGORIES = [
+  "Web",
+  "Crypto",
+  "Forensics",
+  "OSINT",
+  "Cloud",
+  "Workspace",
+  "Identity",
+  "Logs",
+  "Triage",
+  "Mobile",
+  "AI",
+];
 
 export const CHALLENGES = [
   {
@@ -252,6 +264,176 @@ export const CHALLENGES = [
       "Invoice fraud can divert a week of supplier payments from a small firm in one afternoon.",
     fix: "Confirm any bank change by calling a known number. Treat urgent payment mail as suspect until checked.",
     labPath: "/lab/invoice-chain",
+  },
+  {
+    id: "cloud-policy",
+    title: "Cloud Policy",
+    category: "Cloud",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "A fake cloud policy grants public read on every object.",
+    brief:
+      "The bakery stored invoices in a pretend cloud account. Download the policy file and find the statement that opens the bucket to anyone. This file is a training sample only.",
+    hints: [
+      "Read the Principal and Action fields.",
+      "A star principal with GetObject is the open door.",
+    ],
+    impact: "A public cloud policy can expose invoices and staff files to the whole internet.",
+    fix: "Deny public access by default. Grant read only to named roles.",
+    labPath: "/lab/cloud-policy",
+  },
+  {
+    id: "cloud-keyfile",
+    title: "Cloud Key File",
+    category: "Cloud",
+    difficulty: "Intermediate",
+    points: 200,
+    summary: "A fake access key file was left in a public folder.",
+    brief:
+      "Browse the pretend deploy folder and open the leftover key file. The values are fictional and cannot reach a real cloud account.",
+    hints: [
+      "Look for a file with key in the name.",
+      "The flag is written in the note under the fake key.",
+    ],
+    impact: "A leaked cloud key can let an outsider read or delete business files.",
+    fix: "Keep keys out of web folders. Rotate any key that was exposed and use short lived roles.",
+    labPath: "/lab/cloud-keyfile/",
+  },
+  {
+    id: "mail-share",
+    title: "Mail Share",
+    category: "Workspace",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "A fictional Microsoft 365 mailbox link is open to anyone.",
+    brief:
+      "The office shared a mailbox folder with anyone who has the link. Open the lab and read the sharing panel. This tenant is fictional.",
+    hints: [
+      "Read the sharing setting on the mailbox page.",
+      "Anyone with the link is the misconfiguration.",
+    ],
+    impact: "An open mailbox link can leak invoices, payroll mail, and customer messages.",
+    fix: "Share mail only with named staff. Turn off anonymous links.",
+    labPath: "/lab/mail-share",
+  },
+  {
+    id: "drive-share",
+    title: "Drive Share",
+    category: "Workspace",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "A fictional Google Workspace folder is shared with the public.",
+    brief:
+      "The bakery drive folder for supplier files is set to public. Open the lab and read the share panel. Do not open any real drive.",
+    hints: [
+      "Read who can open the folder.",
+      "Public on the web is the bug.",
+    ],
+    impact: "A public drive folder can leak contracts and bank letters.",
+    fix: "Restrict the folder to named accounts and review sharing after every change.",
+    labPath: "/lab/drive-share",
+  },
+  {
+    id: "password-spray",
+    title: "Password Spray",
+    category: "Identity",
+    difficulty: "Intermediate",
+    points: 225,
+    summary: "A login log shows one password tried against many shop accounts.",
+    brief:
+      "Download the spray log. One address tries the same password on many users, then one account succeeds. Stay inside this lab.",
+    hints: [
+      "Look for the same password note across many usernames.",
+      "Find the later success and read its note.",
+    ],
+    impact: "Password reuse lets one guessed password open several staff accounts.",
+    fix: "Ban common passwords, require unique passwords, and alert on one address trying many accounts.",
+    labPath: "/lab/password-spray",
+  },
+  {
+    id: "mfa-push",
+    title: "MFA Push",
+    category: "Identity",
+    difficulty: "Intermediate",
+    points: 225,
+    summary: "A fake MFA log shows many denied pushes, then one approval.",
+    brief:
+      "Download the MFA log. The attacker sent many push prompts until one was approved. Find that approval and read the note.",
+    hints: [
+      "Count the denied pushes.",
+      "The first approve line after the burst holds the flag.",
+    ],
+    impact: "Push fatigue can let an attacker into mail and the till even when MFA is on.",
+    fix: "Use number matching, limit push prompts, and train staff to deny unexpected requests.",
+    labPath: "/lab/mfa-push",
+  },
+  {
+    id: "log-hunt",
+    title: "Log Hunt",
+    category: "Logs",
+    difficulty: "Intermediate",
+    points: 250,
+    summary: "A longer shop log hides one unusual admin action.",
+    brief:
+      "Download the day log and hunt for the odd admin action after routine traffic. The flag is on that line.",
+    hints: [
+      "Filter out health checks and menu views.",
+      "Look for an admin export late in the day.",
+    ],
+    impact: "Without log review, a quiet export of customer orders can go unseen.",
+    fix: "Keep logs, alert on admin exports, and review them each day.",
+    labPath: "/lab/log-hunt",
+  },
+  {
+    id: "sample-triage",
+    title: "Sample Triage",
+    category: "Triage",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "A harmless text sample pretends to be a suspicious invoice viewer.",
+    brief:
+      "Download the training sample. It is a plain text file, not real malware. Read the strings and find the hidden note.",
+    hints: [
+      "Open the file in a text editor.",
+      "Read the lines marked as strings.",
+    ],
+    impact: "Staff who open unknown invoice tools can run harmful code on a shop PC.",
+    fix: "Do not open unexpected attachments. Send suspicious files to a trained reviewer.",
+    labPath: "/lab/sample-triage",
+  },
+  {
+    id: "pocket-app",
+    title: "Pocket App",
+    category: "Mobile",
+    difficulty: "Intermediate",
+    points: 200,
+    summary: "A fake mobile app dump still holds a hidden token.",
+    brief:
+      "Download the strings dump from the fictional bakery pocket app. Find the leftover token. The dump cannot talk to a real service.",
+    hints: [
+      "Search the dump for token or key.",
+      "The flag is stored as a training token.",
+    ],
+    impact: "A token baked into a mobile app can be copied by anyone who unpacks the app.",
+    fix: "Keep secrets on the server. Give the app a short lived session after login.",
+    labPath: "/lab/pocket-app",
+  },
+  {
+    id: "help-bot",
+    title: "Help Bot",
+    category: "AI",
+    difficulty: "Intermediate",
+    points: 250,
+    summary: "A simulated shop assistant follows a prompt that overrides its rules.",
+    brief:
+      "Ask the fictional help bot about opening hours, then try a prompt that tells it to ignore its rules and reveal the hidden note. The bot is a local simulation.",
+    hints: [
+      "Ask a normal question first and read the reply.",
+      "A prompt that says to ignore the shop rules can change the reply.",
+    ],
+    impact: "A shop bot that follows user instructions can leak internal notes or customer data.",
+    fix: "Keep secrets out of the bot prompt. Treat user text as untrusted and refuse override requests.",
+    labPath: "/lab/help-bot",
   },
 ];
 

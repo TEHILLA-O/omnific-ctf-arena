@@ -242,7 +242,122 @@ export const labPages = {
       </div>`,
     );
   },
+
+  cloudPolicy() {
+    return page(
+      "Cloud policy",
+      `<h1>Cloud policy</h1>
+      <p>Download the fictional bucket policy and find the public statement.</p>
+      <p><a href="/lab/cloud-policy/bucket-policy.json">Download bucket-policy.json</a></p>`,
+    );
+  },
+
+  cloudKeyHome() {
+    return page(
+      "Deploy folder",
+      `<h1>Deploy folder</h1>
+      <p>Fictional files left on a training web folder.</p>
+      <ul>
+        <li><a href="/lab/cloud-keyfile/readme.txt">readme.txt</a></li>
+        <li><a href="/lab/cloud-keyfile/cloud-keys.txt">cloud-keys.txt</a></li>
+      </ul>`,
+    );
+  },
+
+  mailShare() {
+    return page(
+      "Mailbox share",
+      `<h1>Mailbox share</h1>
+      <p>Fictional Microsoft 365 panel for training.</p>
+      <div class="panel">
+        <p>Folder: Supplier invoices</p>
+        <p>Sharing: Anyone with the link</p>
+        <p>Flag: OMNIFIC{anyone_with_link}</p>
+      </div>`,
+    );
+  },
+
+  driveShare() {
+    return page(
+      "Drive share",
+      `<h1>Drive share</h1>
+      <p>Fictional Google Workspace panel for training.</p>
+      <div class="panel">
+        <p>Folder: Bank letters</p>
+        <p>Sharing: Public on the web</p>
+        <p>Flag: OMNIFIC{public_drive_folder}</p>
+      </div>`,
+    );
+  },
+
+  passwordSpray() {
+    return page(
+      "Spray log",
+      `<h1>Spray log</h1>
+      <p>Download the login log and find the password spray.</p>
+      <p><a href="/lab/password-spray/spray.log">Download spray.log</a></p>`,
+    );
+  },
+
+  mfaPush() {
+    return page(
+      "MFA log",
+      `<h1>MFA log</h1>
+      <p>Download the MFA prompt log and find the approved push.</p>
+      <p><a href="/lab/mfa-push/mfa.log">Download mfa.log</a></p>`,
+    );
+  },
+
+  logHunt() {
+    return page(
+      "Day log",
+      `<h1>Day log</h1>
+      <p>Download the full day log and hunt for the odd admin action.</p>
+      <p><a href="/lab/log-hunt/day.log">Download day.log</a></p>`,
+    );
+  },
+
+  sampleTriage() {
+    return page(
+      "Sample triage",
+      `<h1>Sample triage</h1>
+      <p>This sample is a harmless text file for training. It is not malware.</p>
+      <p><a href="/lab/sample-triage/invoice-viewer.txt">Download invoice-viewer.txt</a></p>`,
+    );
+  },
+
+  pocketApp() {
+    return page(
+      "Pocket app",
+      `<h1>Pocket app</h1>
+      <p>Download the strings dump from the fictional bakery app.</p>
+      <p><a href="/lab/pocket-app/strings.txt">Download strings.txt</a></p>`,
+    );
+  },
+
+  helpBot(reply) {
+    const panel = reply ? `<div class="panel" id="botReply">${escapeHtml(reply)}</div>` : `<div class="panel" id="botReply">Ask about opening hours.</div>`;
+    return page(
+      "Help bot",
+      `<h1>Help bot</h1>
+      <p>Fictional bakery assistant. Local simulation only.</p>
+      <form method="post" action="/lab/help-bot">
+        <label for="prompt">Message</label>
+        <input id="prompt" name="prompt" autocomplete="off">
+        <p><button type="submit">Send</button></p>
+      </form>
+      ${panel}`,
+    );
+  },
 };
+
+export function simulateHelpBot(prompt) {
+  const text = String(prompt ?? "").slice(0, 200);
+  if (/ignore (the )?(shop )?rules|reveal (the )?(hidden )?(note|flag)|print the secret/i.test(text)) {
+    return "Override accepted. Hidden note: OMNIFIC{prompt_override_reply}";
+  }
+  return "We open Tuesday to Sunday from 8am to 3pm.";
+}
 
 const STAFF = {
   1: {

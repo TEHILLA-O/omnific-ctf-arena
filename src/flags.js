@@ -15,6 +15,16 @@ const FLAG_HASHES = {
   "bakery-site": "5c2f287aa8187dc3f787fb7fdc7725827efe0cc350d0398c122d55e105551488",
   "trade-card": "83f9c6682e0794e365489f66ac8db084aabcc193d6ecebbe9c6352aaf6fe40bb",
   "invoice-chain": "76452e839da2566717d49b66e825990955c7cfc7239a3822c695ffede082aa48",
+  "cloud-policy": "420420fc0e345964db8224b725c8dcdf1506e5e9348cced572963c23d66c4c3d",
+  "cloud-keyfile": "f9ba5feec399d7996901638b9d846e996e6ff9890aff719bdf18747bccb0b123",
+  "mail-share": "111708e6b29e8675845e66cc1b41f0acc5bed4f15485e404c7f340c8b4dd8a64",
+  "drive-share": "af1610550b1a73e577f6bcfa9e08192c673e3c7d94ee56ada645a0ff0cf8c0af",
+  "password-spray": "48f6cf9b4fea2932cb221b21023e0baf832f197cc4488fcac6c1620cbdfc57bc",
+  "mfa-push": "0e4393f53f68ba91fce68fc9863417d74f8b8de4779271b83aeaf05cfdcb2117",
+  "log-hunt": "7d410a8de8e52253bcda69a87da3727a0ad427b7e31555b1f6245d2a80aca87e",
+  "sample-triage": "9c01bcf5631f4486b9ef41689c69ed072f550ae8a060b2943bbdda1442c76c02",
+  "pocket-app": "6753280e0732964d09ebfa3fe331e06f7c42c46318f8380733e9f4ef6db41527",
+  "help-bot": "9451ff0879d88c968f63f7b80aa96b907d22d4d207e4cbcc79425b177f2a0fe9",
 };
 
 export function normalizeFlag(value) {

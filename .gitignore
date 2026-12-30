@@ -9,4 +9,5 @@ assets/*.log
 assets/*.xlsx
 assets/*.eml
 assets/*.txt
+assets/*.json
 .pglite/
