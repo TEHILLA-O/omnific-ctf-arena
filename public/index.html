@@ -20,6 +20,7 @@
     </a>
     <nav>
       <a href="#arena">Arena</a>
+      <a href="#campaign">Campaign</a>
       <a href="#leaderboard">Leaderboard</a>
       <a href="#lab">Local lab</a>
       <a href="#rules">Rules</a>
@@ -38,9 +39,9 @@
       <div class="hero">
         <p class="eyebrow">Security training range</p>
         <h1>Practice capture the flag in a closed arena.</h1>
-        <p class="lede">Beginner to intermediate challenges based on UK small business incidents, cloud settings, identity, logs, and safe triage. Every target lives inside this training app. No live systems. No third party hosts.</p>
+        <p class="lede">Beginner to intermediate challenges based on UK small business incidents, cloud settings, identity, logs, safe triage, and a full breach campaign. Every target lives inside this training app. No live systems. No third party hosts.</p>
         <dl class="stats">
-          <div><dt>Challenges</dt><dd id="statCount">24</dd></div>
+          <div><dt>Challenges</dt><dd id="statCount">31</dd></div>
           <div><dt>Points</dt><dd id="statPoints">0</dd></div>
           <div><dt>Your score</dt><dd id="statScore">0</dd></div>
         </dl>
@@ -61,6 +62,27 @@
       </div>
     </section>
 
+    <section id="viewCampaign" class="view hidden">
+      <h1>Harbour Lane Cycles breach</h1>
+      <p class="lede">Investigate one fictional UK bike shop from the first phishing email through cleanup. Rebuild the timeline, then file an end report.</p>
+      <div class="panel" id="campaignSummary"></div>
+      <ol class="campaignStages" id="campaignStages"></ol>
+      <div class="panel">
+        <h2>Timeline</h2>
+        <ol id="campaignTimeline"></ol>
+      </div>
+      <form class="panel reportForm" id="reportForm">
+        <h2>End report</h2>
+        <p class="muted" id="reportHint">Finish the timeline before filing the report. A correct report is worth 300 points.</p>
+        <label>Company <input name="company" maxlength="240"></label>
+        <label>How it started <input name="entry" maxlength="240"></label>
+        <label>How access was gained <input name="access" maxlength="240"></label>
+        <label>What data left <input name="data" maxlength="240"></label>
+        <label>Cleanup actions <input name="cleanup" maxlength="240"></label>
+        <button type="submit">File report</button>
+      </form>
+    </section>
+
     <section id="viewChallenge" class="view hidden">
       <p><a href="#arena">Back to arena</a></p>
       <article class="challengeDetail" id="challengeDetail"></article>
@@ -68,7 +90,7 @@
 
     <section id="viewBoard" class="view hidden">
       <h1>Leaderboard</h1>
-      <p class="lede">Scores update when a player submits a correct flag for the first time.</p>
+      <p class="lede">Scores update when a player submits a correct flag for the first time, or files the campaign end report.</p>
       <table class="boardTable">
         <thead>
           <tr><th>Rank</th><th>Name</th><th>Score</th><th>Solved</th></tr>

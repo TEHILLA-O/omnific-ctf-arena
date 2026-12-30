@@ -21,7 +21,8 @@ http://127.0.0.1:3000
 1. Join with a display name.
 2. Open a challenge and work the sandboxed lab.
 3. Submit the flag on the challenge page.
-4. Check the leaderboard.
+4. Open Campaign to follow the Harbour Lane Cycles breach from the first phishing email through cleanup, then rebuild the timeline and file the end report.
+5. Check the leaderboard.
 
 Flags use the form `OMNIFIC{example_flag}`.
 

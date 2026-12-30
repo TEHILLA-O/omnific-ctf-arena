@@ -10,6 +10,7 @@ export const CATEGORIES = [
   "Triage",
   "Mobile",
   "AI",
+  "Campaign",
 ];
 
 export const CHALLENGES = [
@@ -435,6 +436,125 @@ export const CHALLENGES = [
     fix: "Keep secrets out of the bot prompt. Treat user text as untrusted and refuse override requests.",
     labPath: "/lab/help-bot",
   },
+  {
+    id: "campaign-mail",
+    title: "First Phish",
+    category: "Campaign",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "Harbour Lane Cycles received the first phishing email.",
+    brief:
+      "Open the campaign mailbox for the fictional bike shop. Read the first suspicious message and recover the flag from the headers or body.",
+    hints: [
+      "Check the sender domain against the real shop domain.",
+      "The flag is in a header on the phishing message.",
+    ],
+    impact: "A convincing first email can start a full shop breach if staff trust the sender.",
+    fix: "Train staff to check the real domain and report unexpected login requests.",
+    labPath: "/lab/campaign-mail",
+  },
+  {
+    id: "campaign-login",
+    title: "Lookalike Login",
+    category: "Campaign",
+    difficulty: "Beginner",
+    points: 175,
+    summary: "The phishing link led to a fake cycle shop login.",
+    brief:
+      "Open the lookalike login page used in the Harbour Lane Cycles incident. Inspect the page and recover the flag. This page is a local simulation.",
+    hints: [
+      "View the page source.",
+      "The flag is in an HTML comment.",
+    ],
+    impact: "A lookalike login page can steal the shop password in one click.",
+    fix: "Use bookmarks for staff login and turn on multifactor authentication.",
+    labPath: "/lab/campaign-login",
+  },
+  {
+    id: "campaign-mailbox",
+    title: "Hidden Rule",
+    category: "Campaign",
+    difficulty: "Intermediate",
+    points: 200,
+    summary: "After the password theft, a hidden mail rule copied invoices.",
+    brief:
+      "Review the fictional mailbox rules for Harbour Lane Cycles. Find the hidden rule and recover the flag.",
+    hints: [
+      "Look for a rule that forwards or copies mail.",
+      "The flag is in the hidden rule note.",
+    ],
+    impact: "A hidden mail rule can copy invoices and customer mail without the owner noticing.",
+    fix: "Review mailbox rules after any suspected login, and alert on new forwarding rules.",
+    labPath: "/lab/campaign-mailbox",
+  },
+  {
+    id: "campaign-invoice",
+    title: "Diverted Pay",
+    category: "Campaign",
+    difficulty: "Intermediate",
+    points: 200,
+    summary: "A supplier payment was diverted after the mailbox takeover.",
+    brief:
+      "Compare the two fictional supplier notes. Find the changed bank details and recover the flag.",
+    hints: [
+      "Compare the account numbers on the two notes.",
+      "The flag is on the changed payment note.",
+    ],
+    impact: "A diverted supplier payment can empty the shop account in one transfer.",
+    fix: "Confirm bank detail changes by a known phone number before paying.",
+    labPath: "/lab/campaign-invoice",
+  },
+  {
+    id: "campaign-export",
+    title: "Order Export",
+    category: "Campaign",
+    difficulty: "Intermediate",
+    points: 225,
+    summary: "Customer orders were exported from the shop system.",
+    brief:
+      "Read the fictional Harbour Lane Cycles access log. Find the customer order export and recover the flag.",
+    hints: [
+      "Search the log for export or download.",
+      "The flag is on the export line.",
+    ],
+    impact: "An order export can leak customer names, addresses, and phone numbers.",
+    fix: "Limit who can export orders and alert on large downloads.",
+    labPath: "/lab/campaign-export",
+  },
+  {
+    id: "campaign-cleanup",
+    title: "Leftover Access",
+    category: "Campaign",
+    difficulty: "Intermediate",
+    points: 200,
+    summary: "Cleanup still needs to close leftover access.",
+    brief:
+      "Read the fictional cleanup notes. Find the leftover access that was missed and recover the flag.",
+    hints: [
+      "Look for an account or token that is still active.",
+      "The flag is next to the leftover access note.",
+    ],
+    impact: "Leftover access lets the attacker return after the first cleanup.",
+    fix: "Reset passwords, remove mail rules, revoke tokens, and check every staff account.",
+    labPath: "/lab/campaign-cleanup",
+  },
+  {
+    id: "campaign-timeline",
+    title: "Breach Timeline",
+    category: "Campaign",
+    difficulty: "Intermediate",
+    points: 250,
+    summary: "Rebuild the Harbour Lane Cycles breach in the correct order.",
+    brief:
+      "Open the timeline lab and put the six events in order, from the first phishing email to leftover access. Submit the flag shown after a correct order.",
+    hints: [
+      "Start with the phishing email.",
+      "The last event is leftover access found during cleanup.",
+    ],
+    impact: "A wrong timeline hides how the breach started and what still needs fixing.",
+    fix: "Write the events in time order before you close the incident.",
+    labPath: "/lab/campaign-timeline",
+  },
 ];
 
 const CHALLENGE_MAP = new Map(CHALLENGES.map((challenge) => [challenge.id, challenge]));
@@ -469,5 +589,5 @@ export function listPublicChallenges(solvedIds = new Set()) {
 }
 
 export function totalPossiblePoints() {
-  return CHALLENGES.reduce((sum, challenge) => sum + challenge.points, 0);
+  return CHALLENGES.reduce((sum, challenge) => sum + challenge.points, 0) + 300;
 }

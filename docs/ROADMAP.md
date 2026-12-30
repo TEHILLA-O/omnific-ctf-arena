@@ -4,7 +4,7 @@ This roadmap keeps the range internal, free, and local. Later phases stay in the
 
 ## Phase 1: realistic UK small business core
 
-Status: current work on the first pull request.
+Status: merged to main.
 
 1. Sandboxed challenges based on UK small business incidents.
 2. Flag submission, scoring, hints, and a leaderboard.
@@ -14,7 +14,7 @@ Status: current work on the first pull request.
 
 ## Phase 2: new training categories
 
-Status: started on the stacked pull request.
+Status: merged to main.
 
 1. Cloud misconfiguration labs with fake buckets, keys, and public listings.
 2. Microsoft 365 and Google Workspace misconfiguration labs with fictional tenants.
@@ -25,6 +25,8 @@ Status: started on the stacked pull request.
 7. AI prompt injection labs with a simulated assistant.
 
 ## Phase 3: story campaigns
+
+Status: current work on this pull request.
 
 1. One fake breached company investigated end to end.
 2. A timeline of events the player reconstructs.

@@ -335,6 +335,102 @@ export const labPages = {
     );
   },
 
+  campaignMail() {
+    return page(
+      "Harbour Lane Cycles mail",
+      `<h1>Harbour Lane Cycles mail</h1>
+      <p>Fictional bike shop mailbox. Download the first suspicious message.</p>
+      <p><a href="/lab/campaign-mail/first-phish.eml">Download first-phish.eml</a></p>`,
+    );
+  },
+
+  campaignLogin() {
+    return page(
+      "Harbour Lane Cycles login",
+      `<h1>Harbour Lane Cycles staff login</h1>
+      <p>This lookalike page is a local simulation. It does not collect real passwords.</p>
+      <form>
+        <label for="user">Staff email</label>
+        <input id="user" name="user" autocomplete="off">
+        <label for="pass">Password</label>
+        <input id="pass" name="pass" type="password" autocomplete="off">
+        <p><button type="button">Sign in</button></p>
+      </form>
+      <!-- Training note: OMNIFIC{lookalike_cycle_login} -->`,
+    );
+  },
+
+  campaignMailbox() {
+    return page(
+      "Mailbox rules",
+      `<h1>Mailbox rules</h1>
+      <p>Fictional Harbour Lane Cycles mailbox rules after the password theft.</p>
+      <div class="panel"><p>Rule: Keep shop newsletters in News.</p></div>
+      <div class="panel"><p>Rule: Copy invoices to archive@harbour-lane-pay.example. Note: OMNIFIC{hidden_mail_rule}</p></div>`,
+    );
+  },
+
+  campaignInvoice() {
+    return page(
+      "Supplier notes",
+      `<h1>Supplier notes</h1>
+      <p>Compare the two fictional payment notes.</p>
+      <div class="panel"><p>Original: Pay Harbour Parts to account 10293847.</p></div>
+      <div class="panel"><p>Later note: Pay Harbour Parts to account 56473829. Flag: OMNIFIC{diverted_supplier_pay}</p></div>`,
+    );
+  },
+
+  campaignExport() {
+    return page(
+      "Order log",
+      `<h1>Order log</h1>
+      <p>Download the fictional shop access log and find the customer order export.</p>
+      <p><a href="/lab/campaign-export/orders.log">Download orders.log</a></p>`,
+    );
+  },
+
+  campaignCleanup() {
+    return page(
+      "Cleanup notes",
+      `<h1>Cleanup notes</h1>
+      <p>Fictional cleanup checklist for Harbour Lane Cycles.</p>
+      <div class="panel"><p>Password reset: done.</p></div>
+      <div class="panel"><p>Mail rule removed: done.</p></div>
+      <div class="panel"><p>Leftover API token still active on the till tablet. Note: OMNIFIC{leftover_cycle_access}</p></div>`,
+    );
+  },
+
+  campaignTimeline(correct) {
+    const result = correct
+      ? `<div class="panel"><p>Timeline accepted. Flag: OMNIFIC{breach_timeline_order}</p></div>`
+      : correct === false
+        ? `<div class="panel"><p>That order is not correct. Try again.</p></div>`
+        : "";
+    const options = `
+      <option value="">Choose event</option>
+      <option value="export">Customer orders are exported</option>
+      <option value="mail">Phishing email arrives</option>
+      <option value="cleanup">Leftover access is found and closed</option>
+      <option value="invoice">Supplier payment is diverted</option>
+      <option value="login">Staff enter a password on a lookalike page</option>
+      <option value="mailbox">A hidden mail rule copies invoices</option>`;
+    return page(
+      "Breach timeline",
+      `<h1>Breach timeline</h1>
+      <p>Put the Harbour Lane Cycles events in order, from first to last.</p>
+      <form method="post" action="/lab/campaign-timeline">
+        <p><label>1 <select name="e1">${options}</select></label></p>
+        <p><label>2 <select name="e2">${options}</select></label></p>
+        <p><label>3 <select name="e3">${options}</select></label></p>
+        <p><label>4 <select name="e4">${options}</select></label></p>
+        <p><label>5 <select name="e5">${options}</select></label></p>
+        <p><label>6 <select name="e6">${options}</select></label></p>
+        <p><button type="submit">Check order</button></p>
+      </form>
+      ${result}`,
+    );
+  },
+
   helpBot(reply) {
     const panel = reply ? `<div class="panel" id="botReply">${escapeHtml(reply)}</div>` : `<div class="panel" id="botReply">Ask about opening hours.</div>`;
     return page(

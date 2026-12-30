@@ -1,6 +1,6 @@
 # Omnific CTF Arena
 
-Internal security training range for Omnific Hand Ltd. The arena hosts beginner to intermediate capture the flag challenges based on UK small business incidents, plus cloud, workspace, identity, log, triage, mobile, and AI labs. Players submit flags, earn points, and appear on a leaderboard.
+Internal security training range for Omnific Hand Ltd. The arena hosts beginner to intermediate capture the flag challenges based on UK small business incidents, plus cloud, workspace, identity, log, triage, mobile, and AI labs, and a Harbour Lane Cycles breach campaign. Players submit flags, earn points, and appear on a leaderboard.
 
 Every challenge is sandboxed inside this project. There are no real targets and no live exploits against third parties. The range is meant to run locally. It is not published as a public site.
 
@@ -29,7 +29,7 @@ npm start
 
 Open `http://127.0.0.1:3000`.
 
-Join with a display name, open a challenge, work the lab, then submit a flag in the form `OMNIFIC{example_flag}`. After a correct flag the page shows the business impact and the fix.
+Join with a display name, open a challenge, work the lab, then submit a flag in the form `OMNIFIC{example_flag}`. After a correct flag the page shows the business impact and the fix. Open Campaign to investigate the Harbour Lane Cycles breach in order, rebuild the timeline, and file the end report.
 
 ## Run the local Docker lab
 
@@ -83,6 +83,14 @@ More lab notes are in `lab/README.md`.
 | Sample Triage | Triage | Beginner | 150 |
 | Pocket App | Mobile | Intermediate | 200 |
 | Help Bot | AI | Intermediate | 250 |
+| First Phish | Campaign | Beginner | 150 |
+| Lookalike Login | Campaign | Beginner | 175 |
+| Hidden Rule | Campaign | Intermediate | 200 |
+| Diverted Pay | Campaign | Intermediate | 200 |
+| Order Export | Campaign | Intermediate | 225 |
+| Leftover Access | Campaign | Intermediate | 200 |
+| Breach Timeline | Campaign | Intermediate | 250 |
+| End report | Campaign | Intermediate | 300 |
 
 ## Tests
 

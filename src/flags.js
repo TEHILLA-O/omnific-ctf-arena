@@ -25,6 +25,13 @@ const FLAG_HASHES = {
   "sample-triage": "9c01bcf5631f4486b9ef41689c69ed072f550ae8a060b2943bbdda1442c76c02",
   "pocket-app": "6753280e0732964d09ebfa3fe331e06f7c42c46318f8380733e9f4ef6db41527",
   "help-bot": "9451ff0879d88c968f63f7b80aa96b907d22d4d207e4cbcc79425b177f2a0fe9",
+  "campaign-mail": "3c257f96d6543c079df5c4090c37b2ab6a15e6601c9c1f95fbc5450547692679",
+  "campaign-login": "b3cdb09d4e2c3698e38a9d4e7dc476869915cc3292433081e3f8547ae6870b86",
+  "campaign-mailbox": "ea10608cdceeef71ac7b0a6bf56afd45823ac5c83193de6a8c400ae829bb1926",
+  "campaign-invoice": "5cf877492cd9b2052a3a2d956e960bd03989077cafc0fc0c28df9d07a5bde8c7",
+  "campaign-export": "029ac669e48e8428d8dc0bd17e515bc4ec08f9fb2aebe9bb8000874b51dd3001",
+  "campaign-cleanup": "8d529b83ef07e32f9ecefe47401edfe6a103cdd7d7a08fd41188e1068ce70ae5",
+  "campaign-timeline": "6daf66c327c87aecd3a6cf3bf13e528f86b4cfdaccb7172d26f5892a81e3a0aa",
 };
 
 export function normalizeFlag(value) {
