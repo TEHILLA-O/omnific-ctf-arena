@@ -130,6 +130,11 @@ function renderChallenge(id) {
     <p class="eyebrow">${challenge.category} · ${challenge.difficulty} · ${challenge.points} pts</p>
     <h1>${escapeHtml(challenge.title)}</h1>
     <p>${escapeHtml(challenge.brief)}</p>
+    ${
+      challenge.solved
+        ? `<div class="panel"><p><strong>Business impact.</strong> ${escapeHtml(challenge.impact)}</p><p><strong>The fix.</strong> ${escapeHtml(challenge.fix)}</p></div>`
+        : ""
+    }
     <p><a href="${challenge.labPath}" target="_blank" rel="noreferrer">Open lab in a new tab</a></p>
     <iframe class="labFrame" title="${escapeHtml(challenge.title)} lab" src="${challenge.labPath}" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
     <form class="submitRow" id="submitForm">

@@ -6,3 +6,7 @@ coverage/
 .env
 assets/*.png
 assets/*.log
+assets/*.xlsx
+assets/*.eml
+assets/*.txt
+.pglite/

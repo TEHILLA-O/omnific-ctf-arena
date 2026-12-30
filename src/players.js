@@ -1,5 +1,16 @@
 const NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 ]{0,22}[A-Za-z0-9]$|^[A-Za-z0-9]{2}$/;
 
+const BLOCKED_NAME_PARTS = [
+  "admin",
+  "root",
+  "system",
+  "fuck",
+  "shit",
+  "bitch",
+  "cunt",
+  "nazi",
+];
+
 export function validatePlayerName(name) {
   const trimmed = String(name ?? "").trim().replace(/\s+/g, " ");
   if (trimmed.length < 2 || trimmed.length > 24) {
@@ -7,6 +18,10 @@ export function validatePlayerName(name) {
   }
   if (!NAME_PATTERN.test(trimmed)) {
     return { ok: false, error: "Use letters, numbers, and spaces only." };
+  }
+  const compact = trimmed.toLowerCase().replace(/\s+/g, "");
+  if (BLOCKED_NAME_PARTS.some((part) => compact.includes(part))) {
+    return { ok: false, error: "Choose a different display name." };
   }
   return { ok: true, name: trimmed };
 }

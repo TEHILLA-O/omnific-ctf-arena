@@ -12,12 +12,12 @@ function player(name) {
 
 test("correct first submission awards points once", () => {
   const current = player("Ada");
-  const first = applySubmission(current, "parcel-label", "OMNIFIC{base64_is_encoding}");
+  const first = applySubmission(current, "parcel-label", "OMNIFIC{courier_label_decode}");
   assert.equal(first.ok, true);
   assert.equal(first.pointsAwarded, 100);
   assert.equal(totalScore(current), 100);
 
-  const second = applySubmission(current, "parcel-label", "OMNIFIC{base64_is_encoding}");
+  const second = applySubmission(current, "parcel-label", "OMNIFIC{courier_label_decode}");
   assert.equal(second.alreadySolved, true);
   assert.equal(second.pointsAwarded, 0);
   assert.equal(totalScore(current), 100);
@@ -33,9 +33,9 @@ test("wrong flag does not change score", () => {
 test("leaderboard ranks by score then earlier last solve", () => {
   const ada = player("Ada");
   const bea = player("Bea");
-  applySubmission(ada, "parcel-label", "OMNIFIC{base64_is_encoding}");
-  applySubmission(bea, "parcel-label", "OMNIFIC{base64_is_encoding}");
-  applySubmission(bea, "shift-note", "OMNIFIC{thirteen_places}");
+  applySubmission(ada, "parcel-label", "OMNIFIC{courier_label_decode}");
+  applySubmission(bea, "parcel-label", "OMNIFIC{courier_label_decode}");
+  applySubmission(bea, "shift-note", "OMNIFIC{supplier_shift_note}");
   const board = buildLeaderboard([ada, bea]);
   assert.equal(board[0].name, "Bea");
   assert.equal(board[0].rank, 1);

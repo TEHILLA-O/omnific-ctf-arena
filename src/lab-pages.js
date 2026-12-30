@@ -1,3 +1,5 @@
+import { escapeHtml } from "./html.js";
+
 function page(title, body) {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -5,255 +7,285 @@ function page(title, body) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title}</title>
-  <style>
-    :root { color-scheme: dark; }
-    body { margin: 0; font-family: Georgia, "Noto Serif", serif; background: #101612; color: #e7efe6; }
-    main { max-width: 720px; margin: 0 auto; padding: 28px 20px 48px; }
-    h1 { font-weight: 500; letter-spacing: 0.02em; }
-    a { color: #e0c36a; }
-    code, pre, textarea, input { font-family: "JetBrains Mono", ui-monospace, monospace; }
-    pre, .panel { background: #18211c; border: 1px solid #2c3b32; padding: 14px; overflow: auto; }
-    pre { white-space: pre-wrap; word-break: break-all; }
-    label { display: block; margin: 12px 0 6px; }
-    input, button { font: inherit; padding: 8px 10px; }
-    button { background: #c4a24a; color: #14110a; border: 0; cursor: pointer; }
-    .muted { color: #9aab9d; }
-    table { width: 100%; border-collapse: collapse; }
-    td, th { border-bottom: 1px solid #2c3b32; text-align: left; padding: 8px 4px; }
-  </style>
+  <link rel="stylesheet" href="/css/lab.css">
 </head>
 <body>
   <main>
     ${body}
   </main>
+  <script src="/js/lab.js"></script>
 </body>
 </html>`;
 }
 
 export const labPages = {
-  sourceNotes() {
+  shopSource() {
     return page(
-      "Omnific briefing",
-      `<h1>Trainee briefing</h1>
-      <p>Welcome to the Omnific range. Read the posted notice, then continue to the next desk.</p>
-      <div class="panel"><p>Notice: flags stay inside this arena. Do not test live systems.</p></div>
-      <!-- Range note for careful readers: OMNIFIC{view_the_source} -->
-      <p class="muted">End of briefing.</p>`,
+      "North Quay Bakery",
+      `<h1>North Quay Bakery</h1>
+      <p>Fresh bread from the harbour ovens. Order for collection after 8am.</p>
+      <div class="panel"><p>Today: sourdough, rye, and cinnamon buns.</p></div>
+      <!-- Staging note for the web contractor: OMNIFIC{bakery_page_comment} -->
+      <p class="muted">Fictional shop page for training.</p>`,
     );
   },
 
-  guestPass(role) {
-    const isAdmin = role === "admin";
-    const desk = isAdmin
-      ? `<div class="panel"><p>Admin desk unlocked.</p><p>Flag: OMNIFIC{cookie_role_admin}</p></div>`
-      : `<div class="panel"><p>You are signed in as a guest. The admin desk stays closed.</p></div>`;
+  tillCookie(role) {
+    const isManager = role === "manager";
+    const desk = isManager
+      ? `<div class="panel"><p>Manager desk unlocked.</p><p>Flag: OMNIFIC{till_role_cookie}</p></div>`
+      : `<div class="panel"><p>You are signed in as a clerk. The manager desk stays closed.</p></div>`;
     return page(
-      "Guest portal",
-      `<h1>Guest portal</h1>
-      <p>Current role cookie: <code>${escapeHtml(role || "guest")}</code></p>
+      "Till portal",
+      `<h1>Till portal</h1>
+      <p>Current role cookie: <code>${escapeHtml(role || "clerk")}</code></p>
       ${desk}`,
     );
   },
 
-  badgeLookup() {
-    return page(
-      "Badge lookup",
-      `<h1>Badge lookup</h1>
-      <p>Your assigned badge is 1042.</p>
-      <div class="panel" id="result">Loading badge 1042…</div>
-      <script>
-        const id = new URLSearchParams(location.search).get("id") || "1042";
-        fetch("/lab/badge-lookup/record?id=" + encodeURIComponent(id))
-          .then((res) => res.json())
-          .then((data) => {
-            document.getElementById("result").textContent = JSON.stringify(data, null, 2);
-          });
-      </script>`,
-    );
-  },
-
-  staffLogin(result) {
-    const message = result
-      ? `<div class="panel"><p>${escapeHtml(result.message)}</p>${
-          result.flag ? `<p>Flag: ${escapeHtml(result.flag)}</p>` : ""
-        }</div>`
-      : "";
+  shopLogin(result) {
+    const message = result ? `<div class="panel"><p>${escapeHtml(result.message)}</p></div>` : "";
     return page(
       "Staff login",
-      `<h1>Staff login</h1>
-      <p class="muted">Sandbox only. This form talks to a simulated lookup inside the arena.</p>
-      <form method="post" action="/lab/staff-login">
+      `<h1>Bakery staff login</h1>
+      <p class="muted">Sandbox only. Password policy: at least 4 characters. No lockout.</p>
+      <p>Clerk username: clerk</p>
+      <form method="post" action="/lab/shop-login">
         <label for="username">Username</label>
         <input id="username" name="username" autocomplete="off">
         <label for="password">Password</label>
         <input id="password" name="password" type="password" autocomplete="off">
-        <p><button type="submit">Enter desk</button></p>
+        <p><button type="submit">Sign in</button></p>
       </form>
       ${message}`,
     );
   },
 
+  shopPortal() {
+    return page(
+      "Staff portal",
+      `<h1>Staff portal</h1>
+      <p>Your staff id is 12. The page loads a record by id and does not check who is asking.</p>
+      <pre class="panel" id="staffRecord" data-default-id="12">Loading record 12</pre>`,
+    );
+  },
+
+  adminDesk() {
+    return page(
+      "Admin desk",
+      `<h1>Workshop admin desk</h1>
+      <p>This panel has no sign in check.</p>
+      <div class="panel">
+        <p>Open orders: 14</p>
+        <p>Refund queue: 2</p>
+        <p>Flag: OMNIFIC{open_admin_desk}</p>
+      </div>`,
+    );
+  },
+
   parcelLabel() {
     return page(
-      "Parcel label",
-      `<h1>Parcel label</h1>
-      <p>Decode this Base64 label:</p>
-      <pre>T01OSUZJQ3tiYXNlNjRfaXNfZW5jb2Rpbmd9</pre>`,
+      "Courier label",
+      `<h1>Courier label</h1>
+      <p>Decode this Base64 returns label:</p>
+      <pre>T01OSUZJQ3tjb3VyaWVyX2xhYmVsX2RlY29kZX0=</pre>`,
     );
   },
 
   shiftNote() {
     return page(
-      "Shift note",
-      `<h1>Shift note</h1>
+      "Supplier note",
+      `<h1>Supplier note</h1>
       <p>This note was shifted by thirteen places:</p>
-      <pre>BZAVSVP{guvegrra_cynprf}</pre>`,
+      <pre>BZAVSVP{fhccyvre_fuvsg_abgr}</pre>`,
     );
   },
 
   repeatingMask() {
     return page(
-      "Repeating mask",
-      `<h1>Repeating mask</h1>
-      <p>Key: HAND</p>
+      "Till export",
+      `<h1>Till export</h1>
+      <p>Key: TILL</p>
       <p>Ciphertext in hex:</p>
-      <pre>070c000d0e080d3f302e3c1b3f283a2c172a2b3d17292f2a2c3c</pre>`,
+      <pre>1b04020512000f37202020200b3b23203816212d272231</pre>`,
     );
   },
 
-  badgePhoto() {
+  staffSheet() {
     return page(
-      "Badge photo",
-      `<h1>Badge photo</h1>
-      <p>Download the image and inspect the bytes.</p>
-      <p><a href="/lab/badge-photo/badge.png">Download badge.png</a></p>
-      <p><img src="/lab/badge-photo/badge.png" alt="Training badge" width="320" height="200"></p>`,
+      "Staff rota",
+      `<h1>Staff rota</h1>
+      <p>Download the leaked spreadsheet and inspect its hidden metadata.</p>
+      <p><a href="/lab/staff-sheet/rota.xlsx">Download rota.xlsx</a></p>`,
     );
   },
 
-  nightLog() {
+  invoiceMail() {
     return page(
-      "Night log",
-      `<h1>Night log</h1>
-      <p>Download the access log from last night and look for the odd request.</p>
-      <p><a href="/lab/night-log/access.log">Download access.log</a></p>`,
+      "Invoice mail",
+      `<h1>Invoice mail</h1>
+      <p>Fictional bakery domain: <code>northquaybakery.example</code></p>
+      <div class="panel mail">
+        <p>From: Accounts &lt;accounts@northquay-bakery.co.uk.example&gt;</p>
+        <p>Reply To: billing@nq-payments.example</p>
+        <p>Subject: Urgent invoice 1842 overdue</p>
+        <p>Please pay today or supply will pause. Attachment: invoice.txt</p>
+      </div>
+      <p><a href="/lab/invoice-mail/message.eml">Download raw message</a></p>
+      <p><a href="/lab/invoice-mail/invoice.txt">Download attachment</a></p>`,
     );
   },
 
-  directoryHome() {
+  nightAttempts() {
     return page(
-      "Omnific directory",
-      `<h1>Omnific public directory</h1>
-      <p>Fictional staff listings for training. Nothing here is a real organization record.</p>
+      "Till login log",
+      `<h1>Till login log</h1>
+      <p>Download last night of login attempts and look for the brute force.</p>
+      <p><a href="/lab/night-attempts/till-login.log">Download till-login.log</a></p>`,
+    );
+  },
+
+  bucketHome() {
+    return page(
+      "Bakery bucket",
+      `<h1>nqbakery files</h1>
+      <p>Public listing for a fictional training bucket. Nothing here is a real cloud account.</p>
       <ul>
-        <li>Reception desk</li>
-        <li>Range operations</li>
-        <li>Visitor briefings</li>
+        <li><a href="/lab/open-bucket/menu.txt">menu.txt</a></li>
+        <li><a href="/lab/open-bucket/hours.txt">hours.txt</a></li>
+        <li><a href="/lab/open-bucket/internal/payroll-note.txt">internal/payroll-note.txt</a></li>
+      </ul>`,
+    );
+  },
+
+  bucketFile(name) {
+    const files = {
+      "menu.txt": "Sourdough 4.20\nRye 3.80\n",
+      "hours.txt": "Tuesday to Sunday, 8am to 3pm\n",
+      "internal/payroll-note.txt": "Do not share this note.\nOMNIFIC{public_bucket_file}\n",
+    };
+    return files[name] ?? null;
+  },
+
+  bakeryHome() {
+    return page(
+      "North Quay Bakery",
+      `<h1>North Quay Bakery</h1>
+      <p>Fictional high street bakery for training. Nothing here is a real business record.</p>
+      <ul>
+        <li>Bread menu</li>
+        <li>Collection times</li>
+        <li>Wholesale notes</li>
       </ul>
-      <p class="muted">Crawler policy: <a href="/lab/public-directory/robots.txt">robots.txt</a></p>`,
+      <p class="muted">Crawler policy: <a href="/lab/bakery-site/robots.txt">robots.txt</a></p>`,
     );
   },
 
-  directoryRobots() {
-    return "User-agent: *\nDisallow: /lab/public-directory/internal-brief\n";
+  bakeryRobots() {
+    return "User-agent: *\nDisallow: /lab/bakery-site/wholesale-notes\n";
   },
 
-  directoryBrief() {
+  bakeryNotes() {
     return page(
-      "Internal brief",
-      `<h1>Internal brief</h1>
+      "Wholesale notes",
+      `<h1>Wholesale notes</h1>
       <p>This path was listed as disallowed for crawlers.</p>
-      <p>Flag: OMNIFIC{robots_hide_paths}</p>`,
+      <p>Flag: OMNIFIC{hidden_bakery_path}</p>`,
     );
   },
 
-  conferenceHome() {
+  tradeHome() {
     return page(
-      "Omnific events",
-      `<h1>Omnific events</h1>
-      <p>Fictional conference notes for OSINT practice.</p>
+      "High street directory",
+      `<h1>High street directory</h1>
+      <p>Fictional trade listings for OSINT practice.</p>
       <table>
-        <thead><tr><th>Event</th><th>Speaker</th></tr></thead>
+        <thead><tr><th>Business</th><th>Town</th></tr></thead>
         <tbody>
-          <tr><td>HarborSec 2026</td><td><a href="/lab/conference-card/mira-solen">Mira Solen</a></td></tr>
-          <tr><td>Range Day</td><td>Internal staff only</td></tr>
+          <tr><td><a href="/lab/trade-card/north-quay-bakery">North Quay Bakery</a></td><td>North Quay</td></tr>
+          <tr><td>Harbour Cycles</td><td>North Quay</td></tr>
         </tbody>
       </table>`,
     );
   },
 
-  conferenceCard() {
+  tradeCard() {
     return page(
-      "Mira Solen",
-      `<h1>Mira Solen</h1>
-      <p>Training fellow, fictional profile.</p>
+      "North Quay Bakery",
+      `<h1>North Quay Bakery</h1>
+      <p>Fictional trade card.</p>
       <div class="panel">
-        <p>Talk: Reading public pages with care</p>
-        <p>City: North Quay</p>
-        <p>Recovery phrase: OMNIFIC{public_bio_clue}</p>
+        <p>Trade: Bakery</p>
+        <p>Town: North Quay</p>
+        <p>Recovery phrase: OMNIFIC{public_trade_note}</p>
+      </div>`,
+    );
+  },
+
+  invoiceChain() {
+    return page(
+      "Invoice chain",
+      `<h1>Invoice chain</h1>
+      <p>Read the three training emails in order. All names and account numbers are fictional.</p>
+      <div class="panel mail">
+        <p>1. From: accounts@millersflour.example</p>
+        <p>Please pay invoice 2201 to sort code 20 00 00 account 12345678.</p>
+      </div>
+      <div class="panel mail">
+        <p>2. From: accounts@millersflour.example</p>
+        <p>Thank you for last month. Our bank details are unchanged.</p>
+      </div>
+      <div class="panel mail">
+        <p>3. From: accounts@millersflour-payments.example</p>
+        <p>Urgent: our bank has changed. Pay invoice 2201 to sort code 04 00 04 account 87654321.</p>
+        <p>Note: OMNIFIC{changed_bank_details}</p>
       </div>`,
     );
   },
 };
 
-export function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-const BADGES = {
-  1001: {
-    id: 1001,
-    name: "Director Hale",
-    role: "Range director",
-    note: "OMNIFIC{other_badge_record}",
+const STAFF = {
+  1: {
+    id: 1,
+    name: "Priya Shah",
+    role: "Manager",
+    note: "OMNIFIC{weak_pass_and_idor}",
   },
-  1042: {
-    id: 1042,
-    name: "Trainee",
-    role: "Guest",
-    note: "No private note on this badge.",
+  12: {
+    id: 12,
+    name: "Clerk",
+    role: "Counter",
+    note: "No private note on this record.",
   },
-  1108: {
-    id: 1108,
-    name: "Desk clerk",
-    role: "Operations",
-    note: "Shift ends at 18:00.",
+  18: {
+    id: 18,
+    name: "Baker",
+    role: "Kitchen",
+    note: "Early shift starts at 5am.",
   },
 };
 
-export function lookupBadge(id) {
+export function lookupStaff(id) {
   const numeric = Number.parseInt(String(id), 10);
   if (!Number.isInteger(numeric)) {
-    return { error: "Badge id must be a number." };
+    return { error: "Staff id must be a number." };
   }
-  return BADGES[numeric] ?? { error: "No badge with that id." };
+  return STAFF[numeric] ?? { error: "No staff record with that id." };
 }
 
-export function simulateStaffLogin(username, password) {
+export function simulateShopLogin(username, password) {
   const user = String(username ?? "");
   const pass = String(password ?? "");
   if (user.length > 80 || pass.length > 80) {
     return { ok: false, message: "Input is too long." };
   }
-
-  const query = `SELECT role FROM staff WHERE username = '${user}' AND password = '${pass}'`;
-  const injected = /'\s*or\s+'?1'?\s*=\s*'?1/i.test(query) || /'\s*or\s+1\s*=\s*1/i.test(query);
-
-  if (injected) {
-    return {
-      ok: true,
-      message: "Simulated lookup returned the admin row.",
-      flag: "OMNIFIC{quote_breaks_query}",
-      query,
-    };
+  if (pass.length > 0 && pass.length < 4) {
+    return { ok: false, message: "Password must be at least 4 characters." };
   }
-  if (user === "trainee" && pass === "range") {
-    return { ok: true, message: "Welcome, trainee. No flag on this desk.", query };
+  if (user === "clerk" && pass === "shop") {
+    return { ok: true, message: "Signed in as clerk." };
   }
-  return { ok: false, message: "Login failed.", query };
+  return { ok: false, message: "Login failed." };
 }
+
+export { escapeHtml };

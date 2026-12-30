@@ -1,20 +1,22 @@
 # Omnific CTF Arena
 
-Security training range for Omnific Hand Ltd. The arena hosts beginner to intermediate capture the flag challenges in web, crypto, forensics, and OSINT. Players submit flags, earn points, and appear on a leaderboard.
+Internal security training range for Omnific Hand Ltd. The arena hosts beginner to intermediate capture the flag challenges based on UK small business incidents. Players submit flags, earn points, and appear on a leaderboard.
 
-Every challenge is sandboxed inside this project. There are no real targets and no live exploits against third parties.
+Every challenge is sandboxed inside this project. There are no real targets and no live exploits against third parties. The range is meant to run locally. It is not published as a public site.
 
 ## What you get
 
-1. A public interactive web arena with challenge labs, flag submission, scoring, hints, and a leaderboard.
+1. An interactive web arena with challenge labs, flag submission, scoring, hints, and a leaderboard.
 2. A downloadable local Docker lab that runs the same challenges offline with Docker Compose.
+3. A phased roadmap in `docs/ROADMAP.md`.
 
 ## Safety
 
 1. Attack only the labs served by this arena.
 2. Do not scan or probe real organizations, including Omnific Hand Ltd production systems.
 3. Keep practice inside the browser sandbox or the local Docker lab.
-4. The staff login lab uses a simulated lookup. It does not connect to an external database.
+4. Login labs are simulated. They do not connect to an external database or mail system.
+5. Flag checks happen on the server. The browser app never receives the flag list.
 
 ## Run the web arena locally
 
@@ -27,7 +29,7 @@ npm start
 
 Open `http://127.0.0.1:3000`.
 
-Join with a display name, open a challenge, work the lab, then submit a flag in the form `OMNIFIC{example_flag}`.
+Join with a display name, open a challenge, work the lab, then submit a flag in the form `OMNIFIC{example_flag}`. After a correct flag the page shows the business impact and the fix.
 
 ## Run the local Docker lab
 
@@ -57,17 +59,20 @@ More lab notes are in `lab/README.md`.
 
 | Title | Track | Level | Points |
 | --- | --- | --- | --- |
-| Source Notes | Web | Beginner | 100 |
-| Guest Pass | Web | Beginner | 150 |
-| Badge Lookup | Web | Intermediate | 200 |
-| Staff Login | Web | Intermediate | 250 |
+| Shop Source | Web | Beginner | 100 |
+| Till Cookie | Web | Beginner | 150 |
+| Shop Login | Web | Intermediate | 250 |
+| Admin Desk | Web | Intermediate | 200 |
 | Parcel Label | Crypto | Beginner | 100 |
 | Shift Note | Crypto | Beginner | 125 |
 | Repeating Mask | Crypto | Intermediate | 225 |
-| Badge Photo | Forensics | Beginner | 150 |
-| Night Log | Forensics | Intermediate | 200 |
-| Public Directory | OSINT | Beginner | 125 |
-| Conference Card | OSINT | Beginner | 150 |
+| Staff Sheet | Forensics | Beginner | 150 |
+| Invoice Mail | Forensics | Beginner | 175 |
+| Night Attempts | Forensics | Intermediate | 200 |
+| Open Bucket | OSINT | Beginner | 125 |
+| Bakery Site | OSINT | Beginner | 125 |
+| Trade Card | OSINT | Beginner | 150 |
+| Invoice Chain | OSINT | Intermediate | 225 |
 
 ## Tests
 
@@ -83,4 +88,5 @@ Continuous integration runs the same unit tests and checks the Compose file.
 2. `public` holds the browser interface.
 3. `assets` holds generated forensics files.
 4. `tests` holds unit and API tests.
-5. `lab/README.md` explains the offline Docker lab.
+5. `docs/ROADMAP.md` lists later training phases.
+6. `lab/README.md` explains the offline Docker lab.

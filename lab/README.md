@@ -44,7 +44,7 @@ docker compose down --volumes
 1. The lab is for training on the challenges in this repository.
 2. Do not point these techniques at real websites, networks, or accounts.
 3. The Compose service publishes port 3000 on your machine. Leave it on localhost unless you intend to share the range on a trusted training network.
-4. Challenge bugs stay inside the arena process. The staff login page is a simulation.
+4. Challenge bugs stay inside the arena process. Login labs are simulations.
 
 ## If the lab does not start
 

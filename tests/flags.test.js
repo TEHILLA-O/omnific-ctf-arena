@@ -12,13 +12,13 @@ test("every challenge has a stored flag hash", () => {
 });
 
 test("verifyFlag accepts the matching flag and rejects others", () => {
-  assert.equal(verifyFlag("source-notes", "OMNIFIC{view_the_source}"), true);
-  assert.equal(verifyFlag("source-notes", "  OMNIFIC{view_the_source}  "), true);
-  assert.equal(verifyFlag("source-notes", "OMNIFIC{wrong}"), false);
-  assert.equal(verifyFlag("missing", "OMNIFIC{view_the_source}"), false);
+  assert.equal(verifyFlag("shop-source", "OMNIFIC{bakery_page_comment}"), true);
+  assert.equal(verifyFlag("shop-source", "  OMNIFIC{bakery_page_comment}  "), true);
+  assert.equal(verifyFlag("shop-source", "OMNIFIC{wrong}"), false);
+  assert.equal(verifyFlag("missing", "OMNIFIC{bakery_page_comment}"), false);
 });
 
 test("hashFlag is stable", () => {
-  assert.equal(hashFlag("OMNIFIC{view_the_source}"), hashFlag("OMNIFIC{view_the_source}"));
-  assert.notEqual(hashFlag("OMNIFIC{view_the_source}"), hashFlag("OMNIFIC{other}"));
+  assert.equal(hashFlag("OMNIFIC{bakery_page_comment}"), hashFlag("OMNIFIC{bakery_page_comment}"));
+  assert.notEqual(hashFlag("OMNIFIC{bakery_page_comment}"), hashFlag("OMNIFIC{other}"));
 });

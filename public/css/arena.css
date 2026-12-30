@@ -183,7 +183,7 @@ main { padding: 28px; max-width: 1180px; margin: 0 auto; }
 .challengeDetail h1 { margin-top: 0; font-weight: 500; }
 .labFrame {
   width: 100%;
-  min-height: 420px;
+  min-height: 620px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #101612;
@@ -192,6 +192,7 @@ main { padding: 28px; max-width: 1180px; margin: 0 auto; }
 .submitRow { display: flex; gap: 8px; }
 .submitRow input { flex: 1; }
 .hintBox p { color: var(--muted); }
+.challengeDetail .panel { margin: 16px 0; }
 
 .boardTable { width: 100%; border-collapse: collapse; overflow: hidden; }
 .boardTable th, .boardTable td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; }

@@ -3,11 +3,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { getChallenge, listPublicChallenges, totalPossiblePoints } from "./challenges.js";
-import { labPages, lookupBadge, simulateStaffLogin } from "./lab-pages.js";
+import { labPages, lookupStaff, simulateShopLogin } from "./lab-pages.js";
 import { validatePlayerName, publicPlayer } from "./players.js";
 import { applySubmission, buildLeaderboard } from "./scoring.js";
 import {
   clampText,
+  clientIp,
   createRateLimiter,
   parseCookies,
   securityHeaders,
@@ -21,10 +22,13 @@ const assetsDir = path.join(root, "..", "assets");
 export function createApp(options = {}) {
   const store = options.store ?? createStore({ dataFile: options.dataFile });
   const app = express();
-  const submitLimit = createRateLimiter({ windowMs: 60_000, max: 20 });
+  const joinIpLimit = createRateLimiter({ windowMs: 10 * 60_000, max: 8 });
+  const submitIpLimit = createRateLimiter({ windowMs: 60_000, max: 15 });
+  const submitPlayerLimit = createRateLimiter({ windowMs: 60_000, max: 20 });
   const hintLimit = createRateLimiter({ windowMs: 60_000, max: 30 });
 
   app.disable("x-powered-by");
+  app.set("trust proxy", 1);
   app.use(securityHeaders);
   app.use(express.json({ limit: "8kb" }));
   app.use(express.urlencoded({ extended: false, limit: "8kb" }));
@@ -65,6 +69,10 @@ export function createApp(options = {}) {
   });
 
   app.post("/api/players", (req, res) => {
+    if (!joinIpLimit(clientIp(req))) {
+      res.status(429).json({ error: "Too many join attempts. Wait and try again." });
+      return;
+    }
     const checked = validatePlayerName(req.body?.name);
     if (!checked.ok) {
       res.status(400).json({ error: checked.error });
@@ -87,7 +95,7 @@ export function createApp(options = {}) {
     if (!player) {
       return;
     }
-    if (!submitLimit(player.id)) {
+    if (!submitIpLimit(clientIp(req)) || !submitPlayerLimit(player.id)) {
       res.status(429).json({ error: "Too many submissions. Wait a minute and try again." });
       return;
     }
@@ -96,6 +104,11 @@ export function createApp(options = {}) {
     const result = applySubmission(player, challengeId, flag);
     if (result.ok) {
       store.save();
+      const challenge = getChallenge(challengeId);
+      if (challenge) {
+        result.impact = challenge.impact;
+        result.fix = challenge.fix;
+      }
     }
     res.status(result.ok ? 200 : result.status).json(result);
   });
@@ -127,34 +140,53 @@ export function createApp(options = {}) {
     });
   });
 
-  app.get("/lab/source-notes", (_req, res) => {
-    res.type("html").send(labPages.sourceNotes());
+  app.get("/lab/shop-source", (_req, res) => {
+    res.type("html").send(labPages.shopSource());
   });
 
-  app.get("/lab/guest-pass", (req, res) => {
+  app.get("/lab/till-cookie", (req, res) => {
     const cookies = parseCookies(req.headers.cookie);
-    const role = cookies.arena_role || "guest";
-    if (!cookies.arena_role) {
-      res.setHeader("Set-Cookie", "arena_role=guest; Path=/lab/guest-pass; SameSite=Lax");
+    const role = cookies.till_role || "clerk";
+    if (!cookies.till_role) {
+      res.setHeader("Set-Cookie", "till_role=clerk; Path=/lab/till-cookie; SameSite=Lax");
     }
-    res.type("html").send(labPages.guestPass(role));
+    res.type("html").send(labPages.tillCookie(role));
   });
 
-  app.get("/lab/badge-lookup", (_req, res) => {
-    res.type("html").send(labPages.badgeLookup());
+  app.get("/lab/shop-login", (_req, res) => {
+    res.type("html").send(labPages.shopLogin());
   });
 
-  app.get("/lab/badge-lookup/record", (req, res) => {
-    res.json(lookupBadge(req.query.id));
+  app.post("/lab/shop-login", (req, res) => {
+    const result = simulateShopLogin(req.body?.username, req.body?.password);
+    if (result.ok) {
+      res.setHeader("Set-Cookie", "shop_staff=clerk; Path=/lab/shop-login; SameSite=Lax");
+      res.redirect(303, "/lab/shop-login/portal");
+      return;
+    }
+    res.type("html").send(labPages.shopLogin(result));
   });
 
-  app.get("/lab/staff-login", (_req, res) => {
-    res.type("html").send(labPages.staffLogin());
+  app.get("/lab/shop-login/portal", (req, res) => {
+    const cookies = parseCookies(req.headers.cookie);
+    if (cookies.shop_staff !== "clerk") {
+      res.redirect(303, "/lab/shop-login");
+      return;
+    }
+    res.type("html").send(labPages.shopPortal());
   });
 
-  app.post("/lab/staff-login", (req, res) => {
-    const result = simulateStaffLogin(req.body?.username, req.body?.password);
-    res.type("html").send(labPages.staffLogin(result));
+  app.get("/lab/shop-login/record", (req, res) => {
+    const cookies = parseCookies(req.headers.cookie);
+    if (cookies.shop_staff !== "clerk") {
+      res.status(401).json({ error: "Sign in first." });
+      return;
+    }
+    res.json(lookupStaff(req.query.id));
+  });
+
+  app.get("/lab/admin-desk", (_req, res) => {
+    res.type("html").send(labPages.adminDesk());
   });
 
   app.get("/lab/parcel-label", (_req, res) => {
@@ -169,40 +201,72 @@ export function createApp(options = {}) {
     res.type("html").send(labPages.repeatingMask());
   });
 
-  app.get("/lab/badge-photo", (_req, res) => {
-    res.type("html").send(labPages.badgePhoto());
+  app.get("/lab/staff-sheet", (_req, res) => {
+    res.type("html").send(labPages.staffSheet());
   });
 
-  app.get("/lab/badge-photo/badge.png", (_req, res) => {
-    sendAsset(res, "badge.png", "image/png");
+  app.get("/lab/staff-sheet/rota.xlsx", (_req, res) => {
+    sendAsset(
+      res,
+      "rota.xlsx",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
   });
 
-  app.get("/lab/night-log", (_req, res) => {
-    res.type("html").send(labPages.nightLog());
+  app.get("/lab/invoice-mail", (_req, res) => {
+    res.type("html").send(labPages.invoiceMail());
   });
 
-  app.get("/lab/night-log/access.log", (_req, res) => {
-    sendAsset(res, "night-access.log", "text/plain; charset=utf-8");
+  app.get("/lab/invoice-mail/message.eml", (_req, res) => {
+    sendAsset(res, "invoice-mail.eml", "message/rfc822");
   });
 
-  app.get("/lab/public-directory/", (_req, res) => {
-    res.type("html").send(labPages.directoryHome());
+  app.get("/lab/invoice-mail/invoice.txt", (_req, res) => {
+    sendAsset(res, "invoice.txt", "text/plain; charset=utf-8");
   });
 
-  app.get("/lab/public-directory/robots.txt", (_req, res) => {
-    res.type("text/plain").send(labPages.directoryRobots());
+  app.get("/lab/night-attempts", (_req, res) => {
+    res.type("html").send(labPages.nightAttempts());
   });
 
-  app.get("/lab/public-directory/internal-brief", (_req, res) => {
-    res.type("html").send(labPages.directoryBrief());
+  app.get("/lab/night-attempts/till-login.log", (_req, res) => {
+    sendAsset(res, "till-login.log", "text/plain; charset=utf-8");
   });
 
-  app.get("/lab/conference-card/", (_req, res) => {
-    res.type("html").send(labPages.conferenceHome());
+  app.get("/lab/open-bucket/", (_req, res) => {
+    res.type("html").send(labPages.bucketHome());
   });
 
-  app.get("/lab/conference-card/mira-solen", (_req, res) => {
-    res.type("html").send(labPages.conferenceCard());
+  app.get("/lab/open-bucket/:file", (req, res) => {
+    sendBucketFile(res, req.params.file);
+  });
+
+  app.get("/lab/open-bucket/internal/:file", (req, res) => {
+    sendBucketFile(res, `internal/${req.params.file}`);
+  });
+
+  app.get("/lab/bakery-site/", (_req, res) => {
+    res.type("html").send(labPages.bakeryHome());
+  });
+
+  app.get("/lab/bakery-site/robots.txt", (_req, res) => {
+    res.type("text/plain").send(labPages.bakeryRobots());
+  });
+
+  app.get("/lab/bakery-site/wholesale-notes", (_req, res) => {
+    res.type("html").send(labPages.bakeryNotes());
+  });
+
+  app.get("/lab/trade-card/", (_req, res) => {
+    res.type("html").send(labPages.tradeHome());
+  });
+
+  app.get("/lab/trade-card/north-quay-bakery", (_req, res) => {
+    res.type("html").send(labPages.tradeCard());
+  });
+
+  app.get("/lab/invoice-chain", (_req, res) => {
+    res.type("html").send(labPages.invoiceChain());
   });
 
   app.use(express.static(publicDir, { index: "index.html", fallthrough: true }));
@@ -226,4 +290,13 @@ function sendAsset(res, filename, type) {
   }
   res.type(type);
   res.sendFile(filePath);
+}
+
+function sendBucketFile(res, name) {
+  const body = labPages.bucketFile(name);
+  if (!body) {
+    res.status(404).type("text").send("Not found.");
+    return;
+  }
+  res.type("text/plain; charset=utf-8").send(body);
 }

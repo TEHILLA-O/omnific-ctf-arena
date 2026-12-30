@@ -1,30 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { validatePlayerName } from "../src/players.js";
-import { simulateStaffLogin, lookupBadge } from "../src/lab-pages.js";
+import { simulateShopLogin, lookupStaff } from "../src/lab-pages.js";
 
 test("player names accept simple display names", () => {
   assert.equal(validatePlayerName("Ada Lovelace").ok, true);
   assert.equal(validatePlayerName("A").ok, false);
   assert.equal(validatePlayerName("bad_name").ok, false);
   assert.equal(validatePlayerName("<script>").ok, false);
+  assert.equal(validatePlayerName("admin").ok, false);
 });
 
-test("staff login sandbox accepts trainee credentials and the training injection", () => {
-  const trainee = simulateStaffLogin("trainee", "range");
-  assert.equal(trainee.ok, true);
-  assert.equal(trainee.flag, undefined);
+test("shop login sandbox accepts the weak clerk password", () => {
+  const clerk = simulateShopLogin("clerk", "shop");
+  assert.equal(clerk.ok, true);
 
-  const injected = simulateStaffLogin("' OR '1'='1", "x");
-  assert.equal(injected.ok, true);
-  assert.equal(injected.flag, "OMNIFIC{quote_breaks_query}");
+  const short = simulateShopLogin("clerk", "ab");
+  assert.equal(short.ok, false);
 
-  const failed = simulateStaffLogin("admin", "wrong");
+  const failed = simulateShopLogin("clerk", "wrong");
   assert.equal(failed.ok, false);
 });
 
-test("badge lookup returns the requested record without auth checks", () => {
-  assert.equal(lookupBadge("1042").name, "Trainee");
-  assert.equal(lookupBadge("1001").note, "OMNIFIC{other_badge_record}");
-  assert.equal(lookupBadge("9999").error, "No badge with that id.");
+test("staff lookup returns the requested record without auth checks", () => {
+  assert.equal(lookupStaff("12").name, "Clerk");
+  assert.equal(lookupStaff("1").note, "OMNIFIC{weak_pass_and_idor}");
+  assert.equal(lookupStaff("99").error, "No staff record with that id.");
 });
