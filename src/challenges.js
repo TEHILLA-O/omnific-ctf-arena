@@ -1,0 +1,291 @@
+export const CATEGORIES = ["Web", "Crypto", "Forensics", "OSINT"];
+
+export const CHALLENGES = [
+  {
+    id: "shop-source",
+    title: "Shop Source",
+    category: "Web",
+    difficulty: "Beginner",
+    points: 100,
+    summary: "A bakery homepage looks tidy. The page source still holds a leftover note.",
+    brief:
+      "North Quay Bakery published a new homepage. The visible page has no flag. Open the lab, then read the HTML source and comments. This site exists only inside the arena.",
+    hints: [
+      "The flag is not drawn on the page. It may still be in the markup.",
+      "Use View Source or the browser inspector and read the HTML comments.",
+    ],
+    impact:
+      "A leftover comment can leak internal notes, staging paths, or credentials to anyone who views source.",
+    fix: "Remove debug comments before publish. Keep secrets and internal notes off public pages.",
+    labPath: "/lab/shop-source",
+  },
+  {
+    id: "till-cookie",
+    title: "Till Cookie",
+    category: "Web",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "The shop till portal trusts a role cookie that the browser can edit.",
+    brief:
+      "The till portal greets every visitor as a clerk. The server reads a role cookie and does not sign it. Change that cookie and reload the lab.",
+    hints: [
+      "Open the browser Application or Storage panel and find cookies for this lab.",
+      "The role cookie starts as clerk. The manager desk is looking for a different value.",
+    ],
+    impact:
+      "If a shop trusts a plain role cookie, any visitor can become a manager and see takings or staff data.",
+    fix: "Store roles on the server. Sign session cookies and check the role on every request.",
+    labPath: "/lab/till-cookie",
+  },
+  {
+    id: "shop-login",
+    title: "Shop Login",
+    category: "Web",
+    difficulty: "Intermediate",
+    points: 250,
+    summary: "A staff portal allows a weak password and then shows any staff record by id.",
+    brief:
+      "The bakery staff portal asks for a short password and never locks the account. After you sign in as the clerk, the portal loads a staff record by number and does not check who is asking. This login is simulated and never leaves the arena.",
+    hints: [
+      "Read the password policy on the login page. Try the clerk account named on that page.",
+      "After login, watch the staff id in the address bar and try the manager id.",
+    ],
+    impact:
+      "A weak password lets an outsider into the portal. An unchecked staff id then exposes every colleague record.",
+    fix: "Require longer unique passwords, lock accounts after failed attempts, and check that the signed in user may read each record.",
+    labPath: "/lab/shop-login",
+  },
+  {
+    id: "admin-desk",
+    title: "Admin Desk",
+    category: "Web",
+    difficulty: "Intermediate",
+    points: 200,
+    summary: "A fake admin panel is reachable with no sign in at all.",
+    brief:
+      "The workshop left an admin desk on a guessable path. Open the lab and see whether the panel asks who you are. Stay inside this arena.",
+    hints: [
+      "Open the lab and read the page. There is no login form.",
+      "A missing auth check is the whole bug. The flag is on the open desk.",
+    ],
+    impact:
+      "An open admin panel can expose orders, refunds, and staff tools to the whole internet.",
+    fix: "Require a signed in admin session on every admin route. Hide unused panels and deny by default.",
+    labPath: "/lab/admin-desk",
+  },
+  {
+    id: "parcel-label",
+    title: "Parcel Label",
+    category: "Crypto",
+    difficulty: "Beginner",
+    points: 100,
+    summary: "A courier label is encoded, not encrypted.",
+    brief:
+      "A returns label from the bakery uses Base64. Decode it with a local tool or the browser console. Encoding is reversible and is not a secret.",
+    hints: [
+      "Base64 strings often end with padding equals signs.",
+      "In the browser console you can run atob on the label text.",
+    ],
+    impact:
+      "Staff sometimes paste encoded text into email and treat it as hidden. Anyone can reverse Base64.",
+    fix: "Do not use encoding as protection. Keep secrets in a password manager or encrypted store.",
+    labPath: "/lab/parcel-label",
+  },
+  {
+    id: "shift-note",
+    title: "Shift Note",
+    category: "Crypto",
+    difficulty: "Beginner",
+    points: 125,
+    summary: "A supplier note was shifted by a fixed number of letters.",
+    brief:
+      "The note uses a Caesar shift of thirteen places, also called ROT13. Letters wrap around the alphabet. Digits and braces stay the same.",
+    hints: [
+      "ROT13 is its own inverse. Applying it twice returns the original text.",
+      "Decode the note locally. Do not send it to an outside website.",
+    ],
+    impact:
+      "A shifted note is still readable. It does not protect supplier prices or bank details.",
+    fix: "Use real encryption when a message must stay private, and share keys out of band.",
+    labPath: "/lab/shift-note",
+  },
+  {
+    id: "repeating-mask",
+    title: "Repeating Mask",
+    category: "Crypto",
+    difficulty: "Intermediate",
+    points: 225,
+    summary: "A till export was mixed with a short repeating key.",
+    brief:
+      "The lab shows a hex ciphertext and tells you the key is the word TILL. XOR each byte with the matching key byte, repeating the key as needed.",
+    hints: [
+      "XOR is reversible: ciphertext XOR key restores the plaintext.",
+      "Convert the hex to bytes first, then XOR with T I L L in a loop.",
+    ],
+    impact:
+      "A short repeating key is easy to reverse once the key leaks in a note or filename.",
+    fix: "Use a vetted cipher with a long random key. Do not invent a home made XOR scheme for business files.",
+    labPath: "/lab/repeating-mask",
+  },
+  {
+    id: "staff-sheet",
+    title: "Staff Sheet",
+    category: "Forensics",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "A leaked staff spreadsheet still carries hidden document metadata.",
+    brief:
+      "The bakery shared a rota spreadsheet. The visible cells look ordinary. Download the file and inspect its document properties. All names in the sheet are fictional.",
+    hints: [
+      "Spreadsheet files are zip archives. You can rename a copy to zip and open it.",
+      "Read docProps/core.xml and look at the author or description fields.",
+    ],
+    impact:
+      "Metadata can reveal staff names, machine names, or internal notes after a file is emailed.",
+    fix: "Strip document properties before sharing. Export a clean copy and check it before it leaves the business.",
+    labPath: "/lab/staff-sheet",
+  },
+  {
+    id: "invoice-mail",
+    title: "Invoice Mail",
+    category: "Forensics",
+    difficulty: "Beginner",
+    points: 175,
+    summary: "A phishing invoice uses a lookalike domain and a quiet attachment.",
+    brief:
+      "The bakery inbox received an urgent invoice. Read the headers, compare the sender domain with the real bakery domain, and open the attachment. Do not visit any real mail system. This message is a training sample.",
+    hints: [
+      "Compare the From domain with northquaybakery.example.",
+      "Download the raw message and decode the attachment.",
+    ],
+    impact:
+      "A lookalike invoice can trick a small firm into paying the wrong account or opening malware.",
+    fix: "Check the full sender domain, confirm bank changes by phone on a known number, and do not trust urgent payment mail.",
+    labPath: "/lab/invoice-mail",
+  },
+  {
+    id: "night-attempts",
+    title: "Night Attempts",
+    category: "Forensics",
+    difficulty: "Intermediate",
+    points: 200,
+    summary: "A shop login log shows a burst of failed passwords, then one success.",
+    brief:
+      "Download the till login log. Most lines are failed attempts from one address. Find the later success and read the note on that line.",
+    hints: [
+      "Count failed lines from the same address.",
+      "Look for the first success after the burst.",
+    ],
+    impact:
+      "A brute force against a shop login can take over the till, refunds, and customer orders.",
+    fix: "Rate limit logins, lock accounts after repeated failures, and alert on a burst of errors.",
+    labPath: "/lab/night-attempts",
+  },
+  {
+    id: "open-bucket",
+    title: "Open Bucket",
+    category: "OSINT",
+    difficulty: "Beginner",
+    points: 125,
+    summary: "A fake cloud storage listing is open to anyone who has the path.",
+    brief:
+      "The bakery stored invoices in a pretend bucket. The listing is public inside this lab only. Browse the files and read the one that should have stayed private. Do not scan real cloud storage.",
+    hints: [
+      "Start at the bucket listing page.",
+      "Open each file name. One note was left in a public folder.",
+    ],
+    impact:
+      "A public bucket can leak invoices, staff rotas, and customer orders.",
+    fix: "Turn off public listing, require signed links, and review bucket permissions after every change.",
+    labPath: "/lab/open-bucket/",
+  },
+  {
+    id: "bakery-site",
+    title: "Bakery Site",
+    category: "OSINT",
+    difficulty: "Beginner",
+    points: 125,
+    summary: "A mock bakery site asks crawlers not to index one path.",
+    brief:
+      "This OSINT lab is a fictional bakery site hosted only inside the arena. Start at the public home page, then read robots.txt and follow any hidden path it names. Do not scan real organizations.",
+    hints: [
+      "Crawlers read robots.txt at the site root of this lab.",
+      "A disallowed path can still be opened directly in the browser.",
+    ],
+    impact:
+      "robots.txt is a public map. A hidden path is still reachable if the page has no login.",
+    fix: "Do not rely on robots.txt to hide pages. Put private pages behind a login.",
+    labPath: "/lab/bakery-site/",
+  },
+  {
+    id: "trade-card",
+    title: "Trade Card",
+    category: "OSINT",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "A fictional trade directory card leaves a recovery note in public view.",
+    brief:
+      "Find the North Quay Bakery card on the mock high street directory. Open the public card and read every field, including the quiet recovery note. All names here are invented for training.",
+    hints: [
+      "Start from the directory list and open the bakery card.",
+      "The flag is written on the card as a recovery phrase, not in a download.",
+    ],
+    impact:
+      "Public profiles often include spare emails, old passwords, or recovery notes that attackers collect.",
+    fix: "Publish only what customers need. Keep recovery notes and staff contacts off public cards.",
+    labPath: "/lab/trade-card/",
+  },
+  {
+    id: "invoice-chain",
+    title: "Invoice Chain",
+    category: "OSINT",
+    difficulty: "Intermediate",
+    points: 225,
+    summary: "A fake invoice email chain quietly changes the bakery bank details.",
+    brief:
+      "Read the three training emails in order. One message changes the account used for payment. Find the changed details and the note left by the fraudster. Do not contact any real supplier.",
+    hints: [
+      "Compare the sort code and account number across the three messages.",
+      "The last message is not from the real supplier.",
+    ],
+    impact:
+      "Invoice fraud can divert a week of supplier payments from a small firm in one afternoon.",
+    fix: "Confirm any bank change by calling a known number. Treat urgent payment mail as suspect until checked.",
+    labPath: "/lab/invoice-chain",
+  },
+];
+
+const CHALLENGE_MAP = new Map(CHALLENGES.map((challenge) => [challenge.id, challenge]));
+
+export function getChallenge(id) {
+  return CHALLENGE_MAP.get(id) ?? null;
+}
+
+export function publicChallenge(challenge, solvedIds = new Set()) {
+  const solved = solvedIds.has(challenge.id);
+  const payload = {
+    id: challenge.id,
+    title: challenge.title,
+    category: challenge.category,
+    difficulty: challenge.difficulty,
+    points: challenge.points,
+    summary: challenge.summary,
+    brief: challenge.brief,
+    labPath: challenge.labPath,
+    hintCount: challenge.hints.length,
+    solved,
+  };
+  if (solved) {
+    payload.impact = challenge.impact;
+    payload.fix = challenge.fix;
+  }
+  return payload;
+}
+
+export function listPublicChallenges(solvedIds = new Set()) {
+  return CHALLENGES.map((challenge) => publicChallenge(challenge, solvedIds));
+}
+
+export function totalPossiblePoints() {
+  return CHALLENGES.reduce((sum, challenge) => sum + challenge.points, 0);
+}

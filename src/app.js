@@ -1,0 +1,302 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import express from "express";
+import { getChallenge, listPublicChallenges, totalPossiblePoints } from "./challenges.js";
+import { labPages, lookupStaff, simulateShopLogin } from "./lab-pages.js";
+import { validatePlayerName, publicPlayer } from "./players.js";
+import { applySubmission, buildLeaderboard } from "./scoring.js";
+import {
+  clampText,
+  clientIp,
+  createRateLimiter,
+  parseCookies,
+  securityHeaders,
+} from "./security.js";
+import { createStore } from "./store.js";
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const publicDir = path.join(root, "..", "public");
+const assetsDir = path.join(root, "..", "assets");
+
+export function createApp(options = {}) {
+  const store = options.store ?? createStore({ dataFile: options.dataFile });
+  const app = express();
+  const joinIpLimit = createRateLimiter({ windowMs: 10 * 60_000, max: 8 });
+  const submitIpLimit = createRateLimiter({ windowMs: 60_000, max: 15 });
+  const submitPlayerLimit = createRateLimiter({ windowMs: 60_000, max: 20 });
+  const hintLimit = createRateLimiter({ windowMs: 60_000, max: 30 });
+
+  app.disable("x-powered-by");
+  app.set("trust proxy", 1);
+  app.use(securityHeaders);
+  app.use(express.json({ limit: "8kb" }));
+  app.use(express.urlencoded({ extended: false, limit: "8kb" }));
+
+  function currentPlayer(req) {
+    const cookies = parseCookies(req.headers.cookie);
+    return store.getByToken(cookies.arena_session);
+  }
+
+  function requirePlayer(req, res) {
+    const player = currentPlayer(req);
+    if (!player) {
+      res.status(401).json({ error: "Join the arena with a display name first." });
+      return null;
+    }
+    return player;
+  }
+
+  app.get("/api/health", (_req, res) => {
+    res.json({ ok: true, service: "omnific-ctf-arena" });
+  });
+
+  app.get("/api/challenges", (req, res) => {
+    const player = currentPlayer(req);
+    const solvedIds = new Set(player ? Object.keys(player.solved) : []);
+    res.json({
+      challenges: listPublicChallenges(solvedIds),
+      totalPoints: totalPossiblePoints(),
+    });
+  });
+
+  app.get("/api/leaderboard", (_req, res) => {
+    res.json({ leaderboard: buildLeaderboard(store.listPlayers()) });
+  });
+
+  app.get("/api/me", (req, res) => {
+    res.json({ player: publicPlayer(currentPlayer(req)) });
+  });
+
+  app.post("/api/players", (req, res) => {
+    if (!joinIpLimit(clientIp(req))) {
+      res.status(429).json({ error: "Too many join attempts. Wait and try again." });
+      return;
+    }
+    const checked = validatePlayerName(req.body?.name);
+    if (!checked.ok) {
+      res.status(400).json({ error: checked.error });
+      return;
+    }
+    const created = store.createPlayer(checked.name);
+    if (!created.ok) {
+      res.status(409).json({ error: created.error });
+      return;
+    }
+    res.setHeader(
+      "Set-Cookie",
+      `arena_session=${created.player.token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000`,
+    );
+    res.status(201).json({ player: publicPlayer(created.player) });
+  });
+
+  app.post("/api/submit", (req, res) => {
+    const player = requirePlayer(req, res);
+    if (!player) {
+      return;
+    }
+    if (!submitIpLimit(clientIp(req)) || !submitPlayerLimit(player.id)) {
+      res.status(429).json({ error: "Too many submissions. Wait a minute and try again." });
+      return;
+    }
+    const challengeId = clampText(req.body?.challengeId, 64);
+    const flag = clampText(req.body?.flag, 120);
+    const result = applySubmission(player, challengeId, flag);
+    if (result.ok) {
+      store.save();
+      const challenge = getChallenge(challengeId);
+      if (challenge) {
+        result.impact = challenge.impact;
+        result.fix = challenge.fix;
+      }
+    }
+    res.status(result.ok ? 200 : result.status).json(result);
+  });
+
+  app.post("/api/hints", (req, res) => {
+    const player = requirePlayer(req, res);
+    if (!player) {
+      return;
+    }
+    if (!hintLimit(player.id)) {
+      res.status(429).json({ error: "Too many hint requests. Wait a minute and try again." });
+      return;
+    }
+    const challenge = getChallenge(clampText(req.body?.challengeId, 64));
+    if (!challenge) {
+      res.status(404).json({ error: "Unknown challenge." });
+      return;
+    }
+    const used = player.hintsUsed[challenge.id] ?? 0;
+    if (used >= challenge.hints.length) {
+      res.json({ hints: challenge.hints, remaining: 0 });
+      return;
+    }
+    player.hintsUsed[challenge.id] = used + 1;
+    store.save();
+    res.json({
+      hints: challenge.hints.slice(0, used + 1),
+      remaining: challenge.hints.length - (used + 1),
+    });
+  });
+
+  app.get("/lab/shop-source", (_req, res) => {
+    res.type("html").send(labPages.shopSource());
+  });
+
+  app.get("/lab/till-cookie", (req, res) => {
+    const cookies = parseCookies(req.headers.cookie);
+    const role = cookies.till_role || "clerk";
+    if (!cookies.till_role) {
+      res.setHeader("Set-Cookie", "till_role=clerk; Path=/lab/till-cookie; SameSite=Lax");
+    }
+    res.type("html").send(labPages.tillCookie(role));
+  });
+
+  app.get("/lab/shop-login", (_req, res) => {
+    res.type("html").send(labPages.shopLogin());
+  });
+
+  app.post("/lab/shop-login", (req, res) => {
+    const result = simulateShopLogin(req.body?.username, req.body?.password);
+    if (result.ok) {
+      res.setHeader("Set-Cookie", "shop_staff=clerk; Path=/lab/shop-login; SameSite=Lax");
+      res.redirect(303, "/lab/shop-login/portal");
+      return;
+    }
+    res.type("html").send(labPages.shopLogin(result));
+  });
+
+  app.get("/lab/shop-login/portal", (req, res) => {
+    const cookies = parseCookies(req.headers.cookie);
+    if (cookies.shop_staff !== "clerk") {
+      res.redirect(303, "/lab/shop-login");
+      return;
+    }
+    res.type("html").send(labPages.shopPortal());
+  });
+
+  app.get("/lab/shop-login/record", (req, res) => {
+    const cookies = parseCookies(req.headers.cookie);
+    if (cookies.shop_staff !== "clerk") {
+      res.status(401).json({ error: "Sign in first." });
+      return;
+    }
+    res.json(lookupStaff(req.query.id));
+  });
+
+  app.get("/lab/admin-desk", (_req, res) => {
+    res.type("html").send(labPages.adminDesk());
+  });
+
+  app.get("/lab/parcel-label", (_req, res) => {
+    res.type("html").send(labPages.parcelLabel());
+  });
+
+  app.get("/lab/shift-note", (_req, res) => {
+    res.type("html").send(labPages.shiftNote());
+  });
+
+  app.get("/lab/repeating-mask", (_req, res) => {
+    res.type("html").send(labPages.repeatingMask());
+  });
+
+  app.get("/lab/staff-sheet", (_req, res) => {
+    res.type("html").send(labPages.staffSheet());
+  });
+
+  app.get("/lab/staff-sheet/rota.xlsx", (_req, res) => {
+    sendAsset(
+      res,
+      "rota.xlsx",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+  });
+
+  app.get("/lab/invoice-mail", (_req, res) => {
+    res.type("html").send(labPages.invoiceMail());
+  });
+
+  app.get("/lab/invoice-mail/message.eml", (_req, res) => {
+    sendAsset(res, "invoice-mail.eml", "message/rfc822");
+  });
+
+  app.get("/lab/invoice-mail/invoice.txt", (_req, res) => {
+    sendAsset(res, "invoice.txt", "text/plain; charset=utf-8");
+  });
+
+  app.get("/lab/night-attempts", (_req, res) => {
+    res.type("html").send(labPages.nightAttempts());
+  });
+
+  app.get("/lab/night-attempts/till-login.log", (_req, res) => {
+    sendAsset(res, "till-login.log", "text/plain; charset=utf-8");
+  });
+
+  app.get("/lab/open-bucket/", (_req, res) => {
+    res.type("html").send(labPages.bucketHome());
+  });
+
+  app.get("/lab/open-bucket/:file", (req, res) => {
+    sendBucketFile(res, req.params.file);
+  });
+
+  app.get("/lab/open-bucket/internal/:file", (req, res) => {
+    sendBucketFile(res, `internal/${req.params.file}`);
+  });
+
+  app.get("/lab/bakery-site/", (_req, res) => {
+    res.type("html").send(labPages.bakeryHome());
+  });
+
+  app.get("/lab/bakery-site/robots.txt", (_req, res) => {
+    res.type("text/plain").send(labPages.bakeryRobots());
+  });
+
+  app.get("/lab/bakery-site/wholesale-notes", (_req, res) => {
+    res.type("html").send(labPages.bakeryNotes());
+  });
+
+  app.get("/lab/trade-card/", (_req, res) => {
+    res.type("html").send(labPages.tradeHome());
+  });
+
+  app.get("/lab/trade-card/north-quay-bakery", (_req, res) => {
+    res.type("html").send(labPages.tradeCard());
+  });
+
+  app.get("/lab/invoice-chain", (_req, res) => {
+    res.type("html").send(labPages.invoiceChain());
+  });
+
+  app.use(express.static(publicDir, { index: "index.html", fallthrough: true }));
+
+  app.use((req, res) => {
+    if (req.path.startsWith("/api/")) {
+      res.status(404).json({ error: "Not found." });
+      return;
+    }
+    res.status(404).type("text").send("Not found.");
+  });
+
+  return { app, store };
+}
+
+function sendAsset(res, filename, type) {
+  const filePath = path.join(assetsDir, filename);
+  if (!filePath.startsWith(assetsDir) || !fs.existsSync(filePath)) {
+    res.status(404).type("text").send("Asset missing.");
+    return;
+  }
+  res.type(type);
+  res.sendFile(filePath);
+}
+
+function sendBucketFile(res, name) {
+  const body = labPages.bucketFile(name);
+  if (!body) {
+    res.status(404).type("text").send("Not found.");
+    return;
+  }
+  res.type("text/plain; charset=utf-8").send(body);
+}

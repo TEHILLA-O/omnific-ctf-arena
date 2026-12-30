@@ -1,0 +1,12 @@
+node_modules/
+data/
+*.log
+.DS_Store
+coverage/
+.env
+assets/*.png
+assets/*.log
+assets/*.xlsx
+assets/*.eml
+assets/*.txt
+.pglite/

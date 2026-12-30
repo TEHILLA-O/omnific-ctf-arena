@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Omnific CTF Arena</title>
+  <meta name="description" content="Omnific Hand Ltd security training arena with sandboxed capture the flag challenges.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/arena.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#arena">
+      <img src="/favicon.svg" alt="" width="36" height="36">
+      <span>
+        <strong>Omnific CTF Arena</strong>
+        <small>Omnific Hand Ltd</small>
+      </span>
+    </a>
+    <nav>
+      <a href="#arena">Arena</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#lab">Local lab</a>
+      <a href="#rules">Rules</a>
+    </nav>
+    <div class="session" id="sessionBox">
+      <form id="joinForm">
+        <label class="sr" for="playerName">Display name</label>
+        <input id="playerName" name="name" maxlength="24" placeholder="Display name" autocomplete="nickname">
+        <button type="submit">Join</button>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <section id="viewArena" class="view">
+      <div class="hero">
+        <p class="eyebrow">Security training range</p>
+        <h1>Practice capture the flag in a closed arena.</h1>
+        <p class="lede">Beginner to intermediate challenges based on UK small business incidents. Every target lives inside this training app. No live systems. No third party hosts.</p>
+        <dl class="stats">
+          <div><dt>Challenges</dt><dd id="statCount">14</dd></div>
+          <div><dt>Points</dt><dd id="statPoints">0</dd></div>
+          <div><dt>Your score</dt><dd id="statScore">0</dd></div>
+        </dl>
+      </div>
+
+      <div class="toolbar">
+        <div class="filters" id="filters"></div>
+        <p class="muted" id="progressLabel">Join with a display name to save progress.</p>
+      </div>
+
+      <div class="layout">
+        <div class="challengeGrid" id="challengeGrid"></div>
+        <aside class="boardPreview">
+          <h2>Leaderboard</h2>
+          <ol id="miniBoard"></ol>
+          <a href="#leaderboard">Open full board</a>
+        </aside>
+      </div>
+    </section>
+
+    <section id="viewChallenge" class="view hidden">
+      <p><a href="#arena">Back to arena</a></p>
+      <article class="challengeDetail" id="challengeDetail"></article>
+    </section>
+
+    <section id="viewBoard" class="view hidden">
+      <h1>Leaderboard</h1>
+      <p class="lede">Scores update when a player submits a correct flag for the first time.</p>
+      <table class="boardTable">
+        <thead>
+          <tr><th>Rank</th><th>Name</th><th>Score</th><th>Solved</th></tr>
+        </thead>
+        <tbody id="fullBoard"></tbody>
+      </table>
+    </section>
+
+    <section id="viewLab" class="view hidden">
+      <h1>Local Docker lab</h1>
+      <p class="lede">Run the same arena offline with Docker Compose. The lab binds to your machine and stays isolated from the public internet except for image pulls.</p>
+      <div class="panel">
+        <p>From the repository root:</p>
+        <pre>docker compose up --build</pre>
+        <p>Then open <code>http://127.0.0.1:3000</code> in a browser.</p>
+        <p>Read the lab notes in <code>lab/README.md</code> for stop, reset, and safety steps.</p>
+      </div>
+    </section>
+
+    <section id="viewRules" class="view hidden">
+      <h1>Range rules</h1>
+      <ol class="rules">
+        <li>Attack only the challenge labs served by this arena.</li>
+        <li>Do not scan, probe, or exploit any real organization, including Omnific Hand Ltd production systems.</li>
+        <li>Keep flags in the form OMNIFIC{example_flag} and submit them on the challenge page.</li>
+        <li>Hints are optional. Each hint is a nudge, not the full solution.</li>
+        <li>Share writeups after you solve a challenge, and leave working flags out of public posts if a live event is running.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <p>Omnific Hand Ltd training range. Sandboxed challenges for education.</p>
+  </footer>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+  <script src="/js/arena.js" type="module"></script>
+</body>
+</html>
