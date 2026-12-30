@@ -68,7 +68,7 @@ function renderSession() {
 }
 
 function renderFilters() {
-  const labels = ["All", "Web", "Crypto", "Forensics", "OSINT"];
+  const labels = ["All", "Web", "Crypto", "Forensics", "OSINT", "Cloud", "Workspace", "Identity", "Logs", "Triage", "Mobile", "AI"];
   els.filters.innerHTML = labels
     .map((label) => `<button type="button" data-filter="${label}" class="${state.filter === label ? "active" : ""}">${label}</button>`)
     .join("");

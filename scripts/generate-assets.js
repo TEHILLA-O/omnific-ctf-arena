@@ -173,6 +173,17 @@ function createTillLog() {
   return lines.join("\n");
 }
 
+function createHuntLog() {
+  const lines = [];
+  for (let i = 0; i < 40; i += 1) {
+    lines.push(`2026-03-12T${String(8 + Math.floor(i / 6)).padStart(2, "0")}:${String((i * 7) % 60).padStart(2, "0")}:00Z GET /menu 200`);
+  }
+  lines.push("2026-03-12T19:41:12Z POST /admin/export/orders 200 note=OMNIFIC{hunt_the_long_log}");
+  lines.push("2026-03-12T19:42:01Z GET /health 200");
+  lines.push("");
+  return lines.join("\n");
+}
+
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outDir, "rota.xlsx"), createRotaWorkbook());
 fs.writeFileSync(path.join(outDir, "invoice-mail.eml"), createInvoiceMail());
@@ -181,4 +192,59 @@ fs.writeFileSync(
   "Invoice 1842\nAmount due: 480.00\nOMNIFIC{lookalike_invoice}\n",
 );
 fs.writeFileSync(path.join(outDir, "till-login.log"), createTillLog());
+fs.writeFileSync(
+  path.join(outDir, "bucket-policy.json"),
+  JSON.stringify(
+    {
+      Version: "2012-10-17",
+      Statement: [
+        {
+          Sid: "PublicRead",
+          Effect: "Allow",
+          Principal: "*",
+          Action: "s3:GetObject",
+          Resource: "arn:aws:s3:::nqbakery-invoices/*",
+          Note: "OMNIFIC{open_cloud_policy}",
+        },
+      ],
+    },
+    null,
+    2,
+  ),
+);
+fs.writeFileSync(
+  path.join(outDir, "cloud-keys.txt"),
+  "access_key=FAKE_TRAINING_KEY\nsecret=FAKE_TRAINING_SECRET\nnote=OMNIFIC{leaked_cloud_key}\n",
+);
+fs.writeFileSync(
+  path.join(outDir, "spray.log"),
+  [
+    "2026-03-12T03:01:00Z 203.0.113.90 LOGIN clerk FAIL password=Summer1",
+    "2026-03-12T03:01:04Z 203.0.113.90 LOGIN baker FAIL password=Summer1",
+    "2026-03-12T03:01:08Z 203.0.113.90 LOGIN manager FAIL password=Summer1",
+    "2026-03-12T03:01:12Z 203.0.113.90 LOGIN accounts FAIL password=Summer1",
+    "2026-03-12T03:01:16Z 203.0.113.90 LOGIN priya SUCCESS password=Summer1 note=OMNIFIC{spray_found_reuse}",
+    "",
+  ].join("\n"),
+);
+fs.writeFileSync(
+  path.join(outDir, "mfa.log"),
+  [
+    "2026-03-12T04:10:00Z PUSH priya DENY",
+    "2026-03-12T04:10:20Z PUSH priya DENY",
+    "2026-03-12T04:10:40Z PUSH priya DENY",
+    "2026-03-12T04:11:00Z PUSH priya DENY",
+    "2026-03-12T04:11:20Z PUSH priya APPROVE note=OMNIFIC{mfa_push_fatigue}",
+    "",
+  ].join("\n"),
+);
+fs.writeFileSync(path.join(outDir, "day.log"), createHuntLog());
+fs.writeFileSync(
+  path.join(outDir, "invoice-viewer.txt"),
+  "TRAINING SAMPLE ONLY. This is not malware.\nstrings:\nopen invoice\nwrite temp file\nhidden note: OMNIFIC{harmless_sample_note}\n",
+);
+fs.writeFileSync(
+  path.join(outDir, "pocket-strings.txt"),
+  "North Quay Bakery\norder now\napi_token=OMNIFIC{mobile_hidden_token}\nversion 1.2\n",
+);
 console.log("Wrote lab assets to", outDir);

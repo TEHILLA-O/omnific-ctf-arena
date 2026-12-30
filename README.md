@@ -1,6 +1,6 @@
 # Omnific CTF Arena
 
-Internal security training range for Omnific Hand Ltd. The arena hosts beginner to intermediate capture the flag challenges based on UK small business incidents. Players submit flags, earn points, and appear on a leaderboard.
+Internal security training range for Omnific Hand Ltd. The arena hosts beginner to intermediate capture the flag challenges based on UK small business incidents, plus cloud, workspace, identity, log, triage, mobile, and AI labs. Players submit flags, earn points, and appear on a leaderboard.
 
 Every challenge is sandboxed inside this project. There are no real targets and no live exploits against third parties. The range is meant to run locally. It is not published as a public site.
 
@@ -73,6 +73,16 @@ More lab notes are in `lab/README.md`.
 | Bakery Site | OSINT | Beginner | 125 |
 | Trade Card | OSINT | Beginner | 150 |
 | Invoice Chain | OSINT | Intermediate | 225 |
+| Cloud Policy | Cloud | Beginner | 150 |
+| Cloud Key File | Cloud | Intermediate | 200 |
+| Mail Share | Workspace | Beginner | 150 |
+| Drive Share | Workspace | Beginner | 150 |
+| Password Spray | Identity | Intermediate | 225 |
+| MFA Push | Identity | Intermediate | 225 |
+| Log Hunt | Logs | Intermediate | 250 |
+| Sample Triage | Triage | Beginner | 150 |
+| Pocket App | Mobile | Intermediate | 200 |
+| Help Bot | AI | Intermediate | 250 |
 
 ## Tests
 

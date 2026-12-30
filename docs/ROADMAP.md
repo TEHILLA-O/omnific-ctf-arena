@@ -14,6 +14,8 @@ Status: current work on the first pull request.
 
 ## Phase 2: new training categories
 
+Status: started on the stacked pull request.
+
 1. Cloud misconfiguration labs with fake buckets, keys, and public listings.
 2. Microsoft 365 and Google Workspace misconfiguration labs with fictional tenants.
 3. Password and MFA attack labs that stay inside the arena.
