@@ -1,0 +1,14 @@
+services:
+  arena:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - arena-data:/app/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: false
+
+volumes:
+  arena-data:
