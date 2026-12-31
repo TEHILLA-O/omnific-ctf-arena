@@ -46,6 +46,7 @@ export function createStore({ dataFile } = {}) {
         solved: {},
         hintsUsed: {},
         report: null,
+        drill: null,
       };
       playersById.set(player.id, player);
       playersByToken.set(player.token, player);

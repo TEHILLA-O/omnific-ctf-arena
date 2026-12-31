@@ -54,13 +54,16 @@ export function applySubmission(player, challengeId, flag) {
 
 export function totalScore(player) {
   const solved = Object.values(player.solved).reduce((sum, record) => sum + record.points, 0);
-  return solved + (player.report?.points ?? 0);
+  return solved + (player.report?.points ?? 0) + (player.drill?.points ?? 0);
 }
 
 export function lastSolveAt(player) {
   const times = Object.values(player.solved).map((record) => record.solvedAt);
   if (player.report?.filedAt) {
     times.push(player.report.filedAt);
+  }
+  if (player.drill?.filedAt) {
+    times.push(player.drill.filedAt);
   }
   if (times.length === 0) {
     return player.createdAt;

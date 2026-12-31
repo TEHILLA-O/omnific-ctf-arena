@@ -29,8 +29,8 @@ test("health and public challenge list do not leak flags", async () => {
 
     const list = await fetch(`${base}/api/challenges`);
     const body = await list.json();
-    assert.equal(body.challenges.length, 31);
-    assert.equal(body.totalPoints, 5950);
+    assert.equal(body.challenges.length, 40);
+    assert.equal(body.totalPoints, 7800);
     const serialized = JSON.stringify(body);
     assert.equal(serialized.includes("OMNIFIC{"), false);
     assert.equal(serialized.includes("bakery_page_comment"), false);
@@ -250,5 +250,58 @@ test("campaign stages stay locked and the end report awards points", async () =>
     assert.equal(campaignBody.campaign.reportFiled, true);
     assert.equal(campaignBody.campaign.timeline[0].label, "Phishing email arrives");
     assert.equal(JSON.stringify(campaignBody).includes("OMNIFIC{"), false);
+  });
+});
+
+test("defender labs and the 72 hour drill stay local and scored", async () => {
+  await withServer(async (base) => {
+    const firewall = await fetch(`${base}/lab/ce-firewall`);
+    assert.match(await firewall.text(), /OMNIFIC\{ce_firewall_admin_port\}/);
+
+    const contain = await fetch(`${base}/lab/gdpr-contain`);
+    assert.match(await contain.text(), /OMNIFIC\{gdpr_contain_the_leak\}/);
+
+    const join = await fetch(`${base}/api/players`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Defend Desk" }),
+    });
+    const cookie = cookieHeader(join);
+
+    const start = await fetch(`${base}/api/defender/drill/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: "{}",
+    });
+    assert.equal(start.status, 200);
+
+    const moved = await fetch(`${base}/api/defender/drill/advance`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify({ hours: 8 }),
+    });
+    const movedBody = await moved.json();
+    assert.equal(movedBody.defender.hoursLeft, 64);
+
+    const submit = await fetch(`${base}/api/defender/drill/submit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify({
+        contain: "Close the public folder to contain the leak",
+        risk: "Customers are at risk from the leaked list",
+        ico: "Report to the ICO within 72 hours",
+        people: "Tell affected customers what happened",
+        record: "Write the breach record",
+      }),
+    });
+    const submitBody = await submit.json();
+    assert.equal(submit.status, 200);
+    assert.equal(submitBody.pointsAwarded, 400);
+    assert.equal(submitBody.score, 400);
+
+    const defender = await fetch(`${base}/api/defender`, { headers: { Cookie: cookie } });
+    const defenderBody = await defender.json();
+    assert.equal(defenderBody.defender.filed, true);
+    assert.equal(JSON.stringify(defenderBody).includes("OMNIFIC{"), false);
   });
 });

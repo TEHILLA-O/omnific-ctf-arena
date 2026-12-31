@@ -32,6 +32,15 @@ const FLAG_HASHES = {
   "campaign-export": "029ac669e48e8428d8dc0bd17e515bc4ec08f9fb2aebe9bb8000874b51dd3001",
   "campaign-cleanup": "8d529b83ef07e32f9ecefe47401edfe6a103cdd7d7a08fd41188e1068ce70ae5",
   "campaign-timeline": "6daf66c327c87aecd3a6cf3bf13e528f86b4cfdaccb7172d26f5892a81e3a0aa",
+  "ce-firewall": "6088d90f78ef04ceea6a6c7480ffee3f31be2db0f321b472c65662af98f3a635",
+  "ce-config": "a334b49a5c5c0865c949760f4b3247a7b04cd617935bb0c43671661d7a6490b8",
+  "ce-access": "77dab757cb1f27f7a716f1316ea160c34544cc92e8b0de5e5fa5562cca1164c6",
+  "ce-malware": "d139bcebc352d9608bc8a02e87d68d44f4577b4ecd5d69198f2b295d8d612766",
+  "ce-updates": "7d16545e92676f90c4d04633465ee68318b16dc4f0c3d4e313eda1e7573c003e",
+  "gdpr-contain": "0b1783621c8355057418746cd7a78c309d45e9d9c54993bdf9c49a6570112e7b",
+  "gdpr-risk": "6ca010794ffac6fe21435e5761af57899025a6c604b17b334a9ab4a80af63fd5",
+  "gdpr-record": "4392b76ebaac42b6d48e86a5448e99ff4b9f2d924921e4731aa8ae3a19b8522e",
+  "gdpr-notify": "80ba389983333f6da0157dc8dd1e86d0c61fc927b65b21a6700e8399d2b8f207",
 };
 
 export function normalizeFlag(value) {

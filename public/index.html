@@ -21,6 +21,7 @@
     <nav>
       <a href="#arena">Arena</a>
       <a href="#campaign">Campaign</a>
+      <a href="#defender">Defender</a>
       <a href="#leaderboard">Leaderboard</a>
       <a href="#lab">Local lab</a>
       <a href="#rules">Rules</a>
@@ -39,9 +40,9 @@
       <div class="hero">
         <p class="eyebrow">Security training range</p>
         <h1>Practice capture the flag in a closed arena.</h1>
-        <p class="lede">Beginner to intermediate challenges based on UK small business incidents, cloud settings, identity, logs, safe triage, and a full breach campaign. Every target lives inside this training app. No live systems. No third party hosts.</p>
+        <p class="lede">Beginner to intermediate challenges based on UK small business incidents, cloud settings, identity, logs, safe triage, a full breach campaign, and defender tracks. Every target lives inside this training app. No live systems. No third party hosts.</p>
         <dl class="stats">
-          <div><dt>Challenges</dt><dd id="statCount">31</dd></div>
+          <div><dt>Challenges</dt><dd id="statCount">40</dd></div>
           <div><dt>Points</dt><dd id="statPoints">0</dd></div>
           <div><dt>Your score</dt><dd id="statScore">0</dd></div>
         </dl>
@@ -83,6 +84,35 @@
       </form>
     </section>
 
+    <section id="viewDefender" class="view hidden">
+      <h1>Defender tracks</h1>
+      <p class="lede">Practice Cyber Essentials controls, UK GDPR breach steps, and a 72 hour reporting drill for a fictional small firm.</p>
+      <div class="panel" id="defenderSummary"></div>
+      <div class="panel">
+        <h2>Cyber Essentials</h2>
+        <ol class="defenderList" id="ceList"></ol>
+      </div>
+      <div class="panel">
+        <h2>UK GDPR breach steps</h2>
+        <ol class="defenderList" id="gdprList"></ol>
+      </div>
+      <div class="panel" id="drillClock"></div>
+      <form class="panel reportForm" id="drillForm">
+        <h2>72 hour reporting drill</h2>
+        <p class="muted" id="drillHint">Start the drill, work the steps, and file the report before the fictional 72 hour window closes. A correct on time report is worth 400 points.</p>
+        <p>
+          <button type="button" id="drillStart">Start drill</button>
+          <button type="button" class="ghost" id="drillAdvance">Move clock 8 hours</button>
+        </p>
+        <label>Containment <input name="contain" maxlength="240"></label>
+        <label>Risk to people <input name="risk" maxlength="240"></label>
+        <label>ICO report <input name="ico" maxlength="240"></label>
+        <label>Tell customers <input name="people" maxlength="240"></label>
+        <label>Breach record <input name="record" maxlength="240"></label>
+        <button type="submit">File drill report</button>
+      </form>
+    </section>
+
     <section id="viewChallenge" class="view hidden">
       <p><a href="#arena">Back to arena</a></p>
       <article class="challengeDetail" id="challengeDetail"></article>
@@ -90,7 +120,7 @@
 
     <section id="viewBoard" class="view hidden">
       <h1>Leaderboard</h1>
-      <p class="lede">Scores update when a player submits a correct flag for the first time, or files the campaign end report.</p>
+      <p class="lede">Scores update when a player submits a correct flag for the first time, files the campaign end report, or files the 72 hour drill on time.</p>
       <table class="boardTable">
         <thead>
           <tr><th>Rank</th><th>Name</th><th>Score</th><th>Solved</th></tr>

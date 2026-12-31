@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { applyReport, checkTimelineOrder, publicCampaign } from "./campaign.js";
+import { advanceDrill, applyDrill, publicDefender, startDrill } from "./defender.js";
 import { getChallenge, listPublicChallenges, totalPossiblePoints } from "./challenges.js";
 import { labPages, lookupStaff, simulateHelpBot, simulateShopLogin } from "./lab-pages.js";
 import { validatePlayerName, publicPlayer } from "./players.js";
@@ -71,6 +72,58 @@ export function createApp(options = {}) {
 
   app.get("/api/campaign", (req, res) => {
     res.json({ campaign: publicCampaign(currentPlayer(req)) });
+  });
+
+  app.get("/api/defender", (req, res) => {
+    res.json({ defender: publicDefender(currentPlayer(req)) });
+  });
+
+  app.post("/api/defender/drill/start", (req, res) => {
+    const player = requirePlayer(req, res);
+    if (!player) {
+      return;
+    }
+    const result = startDrill(player);
+    store.save();
+    result.defender = publicDefender(player);
+    res.json(result);
+  });
+
+  app.post("/api/defender/drill/advance", (req, res) => {
+    const player = requirePlayer(req, res);
+    if (!player) {
+      return;
+    }
+    const result = advanceDrill(player, req.body?.hours);
+    if (result.ok) {
+      store.save();
+      result.defender = publicDefender(player);
+    }
+    res.status(result.ok ? 200 : result.status).json(result);
+  });
+
+  app.post("/api/defender/drill/submit", (req, res) => {
+    const player = requirePlayer(req, res);
+    if (!player) {
+      return;
+    }
+    if (!submitPlayerLimit(player.id)) {
+      res.status(429).json({ error: "Too many submissions. Wait a minute and try again." });
+      return;
+    }
+    const result = applyDrill(player, {
+      contain: clampText(req.body?.contain, 240),
+      risk: clampText(req.body?.risk, 240),
+      ico: clampText(req.body?.ico, 240),
+      people: clampText(req.body?.people, 240),
+      record: clampText(req.body?.record, 240),
+    });
+    if (result.ok) {
+      store.save();
+      result.score = publicPlayer(player).score;
+      result.defender = publicDefender(player);
+    }
+    res.status(result.ok ? 200 : result.status).json(result);
   });
 
   app.post("/api/campaign/report", (req, res) => {
@@ -413,6 +466,34 @@ export function createApp(options = {}) {
     const order = ["e1", "e2", "e3", "e4", "e5", "e6"].map((key) => clampText(req.body?.[key], 32));
     const ok = checkTimelineOrder(order);
     res.type("html").send(labPages.campaignTimeline(ok));
+  });
+
+  app.get("/lab/ce-firewall", (_req, res) => {
+    res.type("html").send(labPages.ceFirewall());
+  });
+  app.get("/lab/ce-config", (_req, res) => {
+    res.type("html").send(labPages.ceConfig());
+  });
+  app.get("/lab/ce-access", (_req, res) => {
+    res.type("html").send(labPages.ceAccess());
+  });
+  app.get("/lab/ce-malware", (_req, res) => {
+    res.type("html").send(labPages.ceMalware());
+  });
+  app.get("/lab/ce-updates", (_req, res) => {
+    res.type("html").send(labPages.ceUpdates());
+  });
+  app.get("/lab/gdpr-contain", (_req, res) => {
+    res.type("html").send(labPages.gdprContain());
+  });
+  app.get("/lab/gdpr-risk", (_req, res) => {
+    res.type("html").send(labPages.gdprRisk());
+  });
+  app.get("/lab/gdpr-record", (_req, res) => {
+    res.type("html").send(labPages.gdprRecord());
+  });
+  app.get("/lab/gdpr-notify", (_req, res) => {
+    res.type("html").send(labPages.gdprNotify());
   });
 
   app.use(express.static(publicDir, { index: "index.html", fallthrough: true }));

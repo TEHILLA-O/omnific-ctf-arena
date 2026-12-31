@@ -35,7 +35,10 @@ export function publicPlayer(player) {
     points: record.points,
     solvedAt: record.solvedAt,
   }));
-  const score = solved.reduce((sum, item) => sum + item.points, 0) + (player.report?.points ?? 0);
+  const score =
+    solved.reduce((sum, item) => sum + item.points, 0) +
+    (player.report?.points ?? 0) +
+    (player.drill?.points ?? 0);
   return {
     id: player.id,
     name: player.name,
@@ -43,5 +46,6 @@ export function publicPlayer(player) {
     solvedCount: solved.length,
     solved,
     reportFiled: Boolean(player.report?.filed),
+    drillFiled: Boolean(player.drill?.filed),
   };
 }
