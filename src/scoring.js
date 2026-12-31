@@ -1,4 +1,5 @@
 import { getChallenge } from "./challenges.js";
+import { isCampaignStage, stageUnlocked } from "./campaign.js";
 import { verifyFlag } from "./flags.js";
 
 export function scoreForChallenge(challengeId) {
@@ -10,6 +11,13 @@ export function applySubmission(player, challengeId, flag) {
   const challenge = getChallenge(challengeId);
   if (!challenge) {
     return { ok: false, status: 404, error: "Unknown challenge." };
+  }
+  if (isCampaignStage(challengeId) && !stageUnlocked(player, challengeId)) {
+    return {
+      ok: false,
+      status: 403,
+      error: "Solve the previous campaign stage first.",
+    };
   }
   if (player.solved[challengeId]) {
     return {
@@ -45,11 +53,15 @@ export function applySubmission(player, challengeId, flag) {
 }
 
 export function totalScore(player) {
-  return Object.values(player.solved).reduce((sum, record) => sum + record.points, 0);
+  const solved = Object.values(player.solved).reduce((sum, record) => sum + record.points, 0);
+  return solved + (player.report?.points ?? 0);
 }
 
 export function lastSolveAt(player) {
   const times = Object.values(player.solved).map((record) => record.solvedAt);
+  if (player.report?.filedAt) {
+    times.push(player.report.filedAt);
+  }
   if (times.length === 0) {
     return player.createdAt;
   }

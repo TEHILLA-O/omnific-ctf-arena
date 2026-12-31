@@ -7,7 +7,7 @@ code, pre, textarea, input { font-family: "JetBrains Mono", ui-monospace, monosp
 pre, .panel { background: #18211c; border: 1px solid #2c3b32; padding: 14px; overflow: auto; }
 pre { white-space: pre-wrap; word-break: break-all; }
 label { display: block; margin: 12px 0 6px; }
-input, button { font: inherit; padding: 8px 10px; }
+input, select, button { font: inherit; padding: 8px 10px; }
 button { background: #c4a24a; color: #14110a; border: 0; cursor: pointer; }
 .muted { color: #9aab9d; }
 table { width: 100%; border-collapse: collapse; }

@@ -247,4 +247,26 @@ fs.writeFileSync(
   path.join(outDir, "pocket-strings.txt"),
   "North Quay Bakery\norder now\napi_token=OMNIFIC{mobile_hidden_token}\nversion 1.2\n",
 );
+fs.writeFileSync(
+  path.join(outDir, "harbour-phish.eml"),
+  [
+    "From: Harbour Lane Cycles <accounts@harbour-lane-secure.example>",
+    "To: maya@harbourlanecycles.example",
+    "Subject: Staff login check",
+    "X-Training-Flag: OMNIFIC{harbour_first_phish}",
+    "",
+    "Please confirm your staff login today.",
+    "Open https://harbour-lane-secure.example/login",
+    "",
+  ].join("\n"),
+);
+fs.writeFileSync(
+  path.join(outDir, "harbour-orders.log"),
+  [
+    "2026-04-02T09:12:00Z maya VIEW orders",
+    "2026-04-02T11:40:00Z maya VIEW stock",
+    "2026-04-02T18:05:00Z unknown EXPORT customer-orders note=OMNIFIC{customer_order_export}",
+    "",
+  ].join("\n"),
+);
 console.log("Wrote lab assets to", outDir);

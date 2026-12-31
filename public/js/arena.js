@@ -4,6 +4,7 @@ const state = {
   totalPoints: 0,
   filter: "All",
   leaderboard: [],
+  campaign: null,
 };
 
 const els = {
@@ -47,6 +48,7 @@ function showView(name) {
   document.getElementById("viewBoard").classList.toggle("hidden", name !== "board");
   document.getElementById("viewLab").classList.toggle("hidden", name !== "lab");
   document.getElementById("viewRules").classList.toggle("hidden", name !== "rules");
+  document.getElementById("viewCampaign").classList.toggle("hidden", name !== "campaign");
 }
 
 function renderSession() {
@@ -68,7 +70,7 @@ function renderSession() {
 }
 
 function renderFilters() {
-  const labels = ["All", "Web", "Crypto", "Forensics", "OSINT", "Cloud", "Workspace", "Identity", "Logs", "Triage", "Mobile", "AI"];
+  const labels = ["All", "Web", "Crypto", "Forensics", "OSINT", "Cloud", "Workspace", "Identity", "Logs", "Triage", "Mobile", "AI", "Campaign"];
   els.filters.innerHTML = labels
     .map((label) => `<button type="button" data-filter="${label}" class="${state.filter === label ? "active" : ""}">${label}</button>`)
     .join("");
@@ -100,6 +102,39 @@ function renderChallenges() {
       </a>`,
     )
     .join("");
+}
+
+function renderCampaign() {
+  const campaign = state.campaign;
+  if (!campaign) {
+    return;
+  }
+  document.getElementById("campaignSummary").innerHTML = `
+    <p>${escapeHtml(campaign.summary)}</p>
+    <p>${campaign.solvedCount} of ${campaign.totalStages} stages solved.</p>`;
+  document.getElementById("campaignStages").innerHTML = campaign.stages
+    .map((stage) => {
+      const challenge = state.challenges.find((item) => item.id === stage.id);
+      const title = challenge ? challenge.title : stage.id;
+      if (!stage.unlocked) {
+        return `<li class="locked">${escapeHtml(title)}. Solve the previous stage first.</li>`;
+      }
+      return `<li><a href="#challenge/${stage.id}">${escapeHtml(title)}</a>${stage.solved ? " Solved" : ""}</li>`;
+    })
+    .join("");
+  document.getElementById("campaignTimeline").innerHTML = campaign.timeline
+    .map((event) => `<li>${escapeHtml(event.label)}</li>`)
+    .join("");
+  const form = document.getElementById("reportForm");
+  form.classList.toggle("locked", !campaign.reportReady || campaign.reportFiled);
+  form.querySelectorAll("input, button").forEach((field) => {
+    field.disabled = !campaign.reportReady || campaign.reportFiled;
+  });
+  document.getElementById("reportHint").textContent = campaign.reportFiled
+    ? "Report filed. No extra points for a second filing."
+    : campaign.reportReady
+      ? "File a short report using facts from the investigation. A correct report is worth 300 points."
+      : "Finish the timeline before filing the report. A correct report is worth 300 points.";
 }
 
 function renderBoards() {
@@ -136,7 +171,7 @@ function renderChallenge(id) {
         : ""
     }
     <p><a href="${challenge.labPath}" target="_blank" rel="noreferrer">Open lab in a new tab</a></p>
-    <iframe class="labFrame" title="${escapeHtml(challenge.title)} lab" src="${challenge.labPath}" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+    <iframe class="labFrame" title="${escapeHtml(challenge.title)} lab" src="${challenge.labPath}" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads"></iframe>
     <form class="submitRow" id="submitForm">
       <input id="flagInput" name="flag" placeholder="OMNIFIC{flag_here}" autocomplete="off">
       <button type="submit">Submit flag</button>
@@ -159,20 +194,23 @@ function escapeHtml(value) {
 }
 
 async function refresh() {
-  const [challengeData, me, board] = await Promise.all([
+  const [challengeData, me, board, campaignData] = await Promise.all([
     api("/api/challenges"),
     api("/api/me"),
     api("/api/leaderboard"),
+    api("/api/campaign"),
   ]);
   state.challenges = challengeData.challenges;
   state.totalPoints = challengeData.totalPoints;
   state.player = me.player;
   state.leaderboard = board.leaderboard;
+  state.campaign = campaignData.campaign;
   els.statCount.textContent = String(state.challenges.length);
   els.statPoints.textContent = String(state.totalPoints);
   renderSession();
   renderFilters();
   renderChallenges();
+  renderCampaign();
   renderBoards();
 }
 
@@ -226,6 +264,11 @@ function route() {
     renderChallenge(hash.slice("challenge/".length));
     return;
   }
+  if (hash === "campaign") {
+    showView("campaign");
+    renderCampaign();
+    return;
+  }
   if (hash === "leaderboard") {
     showView("board");
     return;
@@ -242,6 +285,27 @@ function route() {
 }
 
 els.joinForm.addEventListener("submit", onJoin);
+document.getElementById("reportForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try {
+    const result = await api("/api/campaign/report", {
+      method: "POST",
+      body: JSON.stringify({
+        company: form.get("company"),
+        entry: form.get("entry"),
+        access: form.get("access"),
+        data: form.get("data"),
+        cleanup: form.get("cleanup"),
+      }),
+    });
+    toast(result.message);
+    await refresh();
+    renderCampaign();
+  } catch (error) {
+    toast(error.message);
+  }
+});
 window.addEventListener("hashchange", route);
 
 refresh()

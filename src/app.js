@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
+import { applyReport, checkTimelineOrder, publicCampaign } from "./campaign.js";
 import { getChallenge, listPublicChallenges, totalPossiblePoints } from "./challenges.js";
 import { labPages, lookupStaff, simulateHelpBot, simulateShopLogin } from "./lab-pages.js";
 import { validatePlayerName, publicPlayer } from "./players.js";
@@ -66,6 +67,33 @@ export function createApp(options = {}) {
 
   app.get("/api/me", (req, res) => {
     res.json({ player: publicPlayer(currentPlayer(req)) });
+  });
+
+  app.get("/api/campaign", (req, res) => {
+    res.json({ campaign: publicCampaign(currentPlayer(req)) });
+  });
+
+  app.post("/api/campaign/report", (req, res) => {
+    const player = requirePlayer(req, res);
+    if (!player) {
+      return;
+    }
+    if (!submitPlayerLimit(player.id)) {
+      res.status(429).json({ error: "Too many submissions. Wait a minute and try again." });
+      return;
+    }
+    const result = applyReport(player, {
+      company: clampText(req.body?.company, 240),
+      entry: clampText(req.body?.entry, 240),
+      access: clampText(req.body?.access, 240),
+      data: clampText(req.body?.data, 240),
+      cleanup: clampText(req.body?.cleanup, 240),
+    });
+    if (result.ok) {
+      store.save();
+      result.score = publicPlayer(player).score;
+    }
+    res.status(result.ok ? 200 : result.status).json(result);
   });
 
   app.post("/api/players", (req, res) => {
@@ -345,6 +373,48 @@ export function createApp(options = {}) {
     res.type("html").send(labPages.helpBot(simulateHelpBot(req.body?.prompt)));
   });
 
+  app.get("/lab/campaign-mail", (_req, res) => {
+    res.type("html").send(labPages.campaignMail());
+  });
+
+  app.get("/lab/campaign-mail/first-phish.eml", (_req, res) => {
+    sendAsset(res, "harbour-phish.eml", "message/rfc822", "first-phish.eml");
+  });
+
+  app.get("/lab/campaign-login", (_req, res) => {
+    res.type("html").send(labPages.campaignLogin());
+  });
+
+  app.get("/lab/campaign-mailbox", (_req, res) => {
+    res.type("html").send(labPages.campaignMailbox());
+  });
+
+  app.get("/lab/campaign-invoice", (_req, res) => {
+    res.type("html").send(labPages.campaignInvoice());
+  });
+
+  app.get("/lab/campaign-export", (_req, res) => {
+    res.type("html").send(labPages.campaignExport());
+  });
+
+  app.get("/lab/campaign-export/orders.log", (_req, res) => {
+    sendAsset(res, "harbour-orders.log", "text/plain; charset=utf-8", "orders.log");
+  });
+
+  app.get("/lab/campaign-cleanup", (_req, res) => {
+    res.type("html").send(labPages.campaignCleanup());
+  });
+
+  app.get("/lab/campaign-timeline", (_req, res) => {
+    res.type("html").send(labPages.campaignTimeline());
+  });
+
+  app.post("/lab/campaign-timeline", (req, res) => {
+    const order = ["e1", "e2", "e3", "e4", "e5", "e6"].map((key) => clampText(req.body?.[key], 32));
+    const ok = checkTimelineOrder(order);
+    res.type("html").send(labPages.campaignTimeline(ok));
+  });
+
   app.use(express.static(publicDir, { index: "index.html", fallthrough: true }));
 
   app.use((req, res) => {
@@ -358,13 +428,16 @@ export function createApp(options = {}) {
   return { app, store };
 }
 
-function sendAsset(res, filename, type) {
+function sendAsset(res, filename, type, downloadName) {
   const filePath = path.join(assetsDir, filename);
   if (!filePath.startsWith(assetsDir) || !fs.existsSync(filePath)) {
     res.status(404).type("text").send("Asset missing.");
     return;
   }
   res.type(type);
+  if (downloadName) {
+    res.setHeader("Content-Disposition", `attachment; filename="${downloadName}"`);
+  }
   res.sendFile(filePath);
 }
 
