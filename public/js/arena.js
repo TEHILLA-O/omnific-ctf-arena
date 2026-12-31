@@ -5,6 +5,7 @@ const state = {
   filter: "All",
   leaderboard: [],
   campaign: null,
+  defender: null,
 };
 
 const els = {
@@ -49,6 +50,7 @@ function showView(name) {
   document.getElementById("viewLab").classList.toggle("hidden", name !== "lab");
   document.getElementById("viewRules").classList.toggle("hidden", name !== "rules");
   document.getElementById("viewCampaign").classList.toggle("hidden", name !== "campaign");
+  document.getElementById("viewDefender").classList.toggle("hidden", name !== "defender");
 }
 
 function renderSession() {
@@ -70,7 +72,7 @@ function renderSession() {
 }
 
 function renderFilters() {
-  const labels = ["All", "Web", "Crypto", "Forensics", "OSINT", "Cloud", "Workspace", "Identity", "Logs", "Triage", "Mobile", "AI", "Campaign"];
+  const labels = ["All", "Web", "Crypto", "Forensics", "OSINT", "Cloud", "Workspace", "Identity", "Logs", "Triage", "Mobile", "AI", "Campaign", "Defender"];
   els.filters.innerHTML = labels
     .map((label) => `<button type="button" data-filter="${label}" class="${state.filter === label ? "active" : ""}">${label}</button>`)
     .join("");
@@ -137,6 +139,50 @@ function renderCampaign() {
       : "Finish the timeline before filing the report. A correct report is worth 300 points.";
 }
 
+function renderTrackList(elementId, challengeIds) {
+  document.getElementById(elementId).innerHTML = challengeIds
+    .map((id) => {
+      const challenge = state.challenges.find((item) => item.id === id);
+      if (!challenge) {
+        return "";
+      }
+      return `<li><a href="#challenge/${challenge.id}">${escapeHtml(challenge.title)}</a>${challenge.solved ? " Solved" : ""}</li>`;
+    })
+    .join("");
+}
+
+function renderDefender() {
+  const defender = state.defender;
+  if (!defender) {
+    return;
+  }
+  document.getElementById("defenderSummary").innerHTML = `
+    <p>${escapeHtml(defender.summary)}</p>
+    <p>${escapeHtml(defender.incident)}</p>`;
+  const ce = defender.tracks.find((track) => track.id === "cyber-essentials");
+  const gdpr = defender.tracks.find((track) => track.id === "uk-gdpr");
+  renderTrackList("ceList", ce ? ce.challengeIds : []);
+  renderTrackList("gdprList", gdpr ? gdpr.challengeIds : []);
+  document.getElementById("drillClock").innerHTML = defender.started
+    ? `<p>Awareness: ${escapeHtml(defender.awarenessLabel)}. Hours used: ${defender.hoursElapsed}. Hours left: ${defender.hoursLeft}.</p>`
+    : `<p>The fictional clock starts at ${escapeHtml(defender.awarenessLabel)} when you start the drill.</p>`;
+  const form = document.getElementById("drillForm");
+  const locked = !defender.started || defender.filed;
+  form.classList.toggle("locked", locked);
+  form.querySelectorAll("input, button[type=submit]").forEach((field) => {
+    field.disabled = locked;
+  });
+  document.getElementById("drillStart").disabled = defender.started;
+  document.getElementById("drillAdvance").disabled = !defender.started || defender.filed;
+  document.getElementById("drillHint").textContent = defender.filed
+    ? defender.late
+      ? "Drill filed after the 72 hour window. No points awarded."
+      : "Drill filed on time."
+    : defender.started
+      ? "File the drill report before the fictional 72 hour window closes. A correct on time report is worth 400 points."
+      : "Start the drill, work the steps, and file the report before the fictional 72 hour window closes. A correct on time report is worth 400 points.";
+}
+
 function renderBoards() {
   const rows = state.leaderboard;
   if (rows.length === 0) {
@@ -194,23 +240,26 @@ function escapeHtml(value) {
 }
 
 async function refresh() {
-  const [challengeData, me, board, campaignData] = await Promise.all([
+  const [challengeData, me, board, campaignData, defenderData] = await Promise.all([
     api("/api/challenges"),
     api("/api/me"),
     api("/api/leaderboard"),
     api("/api/campaign"),
+    api("/api/defender"),
   ]);
   state.challenges = challengeData.challenges;
   state.totalPoints = challengeData.totalPoints;
   state.player = me.player;
   state.leaderboard = board.leaderboard;
   state.campaign = campaignData.campaign;
+  state.defender = defenderData.defender;
   els.statCount.textContent = String(state.challenges.length);
   els.statPoints.textContent = String(state.totalPoints);
   renderSession();
   renderFilters();
   renderChallenges();
   renderCampaign();
+  renderDefender();
   renderBoards();
 }
 
@@ -269,6 +318,11 @@ function route() {
     renderCampaign();
     return;
   }
+  if (hash === "defender") {
+    showView("defender");
+    renderDefender();
+    return;
+  }
   if (hash === "leaderboard") {
     showView("board");
     return;
@@ -302,6 +356,50 @@ document.getElementById("reportForm").addEventListener("submit", async (event) =
     toast(result.message);
     await refresh();
     renderCampaign();
+  } catch (error) {
+    toast(error.message);
+  }
+});
+document.getElementById("drillStart").addEventListener("click", async () => {
+  try {
+    const result = await api("/api/defender/drill/start", { method: "POST", body: "{}" });
+    toast(result.message);
+    await refresh();
+    renderDefender();
+  } catch (error) {
+    toast(error.message);
+  }
+});
+document.getElementById("drillAdvance").addEventListener("click", async () => {
+  try {
+    const result = await api("/api/defender/drill/advance", {
+      method: "POST",
+      body: JSON.stringify({ hours: 8 }),
+    });
+    toast(result.message);
+    await refresh();
+    renderDefender();
+  } catch (error) {
+    toast(error.message);
+  }
+});
+document.getElementById("drillForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try {
+    const result = await api("/api/defender/drill/submit", {
+      method: "POST",
+      body: JSON.stringify({
+        contain: form.get("contain"),
+        risk: form.get("risk"),
+        ico: form.get("ico"),
+        people: form.get("people"),
+        record: form.get("record"),
+      }),
+    });
+    toast(result.message);
+    await refresh();
+    renderDefender();
   } catch (error) {
     toast(error.message);
   }

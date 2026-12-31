@@ -206,12 +206,13 @@ pre {
   overflow: auto;
 }
 .rules { line-height: 1.7; }
-.campaignStages, #campaignTimeline { line-height: 1.8; }
-.campaignStages a { color: var(--brass); }
+.campaignStages, #campaignTimeline, .defenderList { line-height: 1.8; }
+.campaignStages a, .defenderList a { color: var(--brass); }
 .campaignStages .locked, .reportForm.locked { opacity: 0.55; }
 .reportForm { display: grid; gap: 10px; margin-top: 18px; }
 .reportForm label { display: grid; gap: 6px; }
-.reportForm.locked button, .reportForm.locked input { pointer-events: none; }
+.reportForm.locked button[type="submit"], .reportForm.locked input { pointer-events: none; }
+#drillClock { margin-top: 18px; }
 
 footer {
   padding: 24px 28px 40px;

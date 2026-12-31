@@ -11,6 +11,7 @@ export const CATEGORIES = [
   "Mobile",
   "AI",
   "Campaign",
+  "Defender",
 ];
 
 export const CHALLENGES = [
@@ -555,6 +556,159 @@ export const CHALLENGES = [
     fix: "Write the events in time order before you close the incident.",
     labPath: "/lab/campaign-timeline",
   },
+  {
+    id: "ce-firewall",
+    title: "Firewall Note",
+    category: "Defender",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "Map the bakery firewall gap to Cyber Essentials.",
+    brief:
+      "Read the fictional North Quay Bakery firewall note. Find the open admin port and recover the flag. This maps to the Cyber Essentials firewalls control.",
+    hints: [
+      "Look for a remote admin service left open to the internet.",
+      "The flag is on the open port line.",
+    ],
+    impact: "An open admin port lets anyone on the internet try to reach the shop router.",
+    fix: "Close unused admin ports and allow remote admin only from a trusted path.",
+    labPath: "/lab/ce-firewall",
+  },
+  {
+    id: "ce-config",
+    title: "Default Till Login",
+    category: "Defender",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "Find the default password left on the till.",
+    brief:
+      "Read the fictional till setup note. Find the default password and recover the flag. This maps to the Cyber Essentials secure configuration control.",
+    hints: [
+      "Look for a factory password that was never changed.",
+      "The flag is next to the default login.",
+    ],
+    impact: "A default till password is easy for anyone in the shop to guess.",
+    fix: "Change every default password before the device goes on the counter.",
+    labPath: "/lab/ce-config",
+  },
+  {
+    id: "ce-access",
+    title: "Shared Admin",
+    category: "Defender",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "Find the shared admin account used by every clerk.",
+    brief:
+      "Read the fictional staff access list. Find the shared admin account and recover the flag. This maps to the Cyber Essentials user access control.",
+    hints: [
+      "Look for one admin login used by more than one person.",
+      "The flag is on the shared account line.",
+    ],
+    impact: "A shared admin account hides who changed shop settings.",
+    fix: "Give each person their own account and keep admin rights to named managers.",
+    labPath: "/lab/ce-access",
+  },
+  {
+    id: "ce-malware",
+    title: "No Malware Cover",
+    category: "Defender",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "Find the shop PC with no malware protection.",
+    brief:
+      "Read the fictional device list. Find the PC with no malware protection and recover the flag. This maps to the Cyber Essentials malware protection control.",
+    hints: [
+      "Look for a shop PC marked as unprotected.",
+      "The flag is on the unprotected device line.",
+    ],
+    impact: "A shop PC with no malware protection can run a harmful invoice attachment.",
+    fix: "Install malware protection on every shop PC and keep it switched on.",
+    labPath: "/lab/ce-malware",
+  },
+  {
+    id: "ce-updates",
+    title: "Late Updates",
+    category: "Defender",
+    difficulty: "Beginner",
+    points: 150,
+    summary: "Find the till software that missed security updates.",
+    brief:
+      "Read the fictional update log. Find the till that missed security updates and recover the flag. This maps to the Cyber Essentials security update management control.",
+    hints: [
+      "Look for software that is months behind.",
+      "The flag is on the late update line.",
+    ],
+    impact: "Late security updates leave known holes open on the till.",
+    fix: "Turn on automatic updates and check that every shop device is current.",
+    labPath: "/lab/ce-updates",
+  },
+  {
+    id: "gdpr-contain",
+    title: "Contain The Leak",
+    category: "Defender",
+    difficulty: "Beginner",
+    points: 175,
+    summary: "Take the first UK GDPR step after a customer list leak.",
+    brief:
+      "Read the fictional bakery incident note. Find the first containment step and recover the flag.",
+    hints: [
+      "The first step is to stop more people seeing the list.",
+      "The flag is on the containment line.",
+    ],
+    impact: "If the public folder stays open, more people can copy the customer list.",
+    fix: "Close the folder, stop sharing, and keep a note of when the firm became aware.",
+    labPath: "/lab/gdpr-contain",
+  },
+  {
+    id: "gdpr-risk",
+    title: "Risk To People",
+    category: "Defender",
+    difficulty: "Beginner",
+    points: 175,
+    summary: "Decide whether the leak puts customers at risk.",
+    brief:
+      "Read the fictional risk note. Decide if the leaked names and emails put people at risk and recover the flag.",
+    hints: [
+      "Ask whether customers could suffer harm from the leaked list.",
+      "The flag is on the risk decision line.",
+    ],
+    impact: "A wrong risk call can delay a needed report to the ICO or to customers.",
+    fix: "Write down what data leaked and whether people are likely to suffer harm.",
+    labPath: "/lab/gdpr-risk",
+  },
+  {
+    id: "gdpr-record",
+    title: "Breach Record",
+    category: "Defender",
+    difficulty: "Beginner",
+    points: 175,
+    summary: "Record the personal data breach even if it is not reported.",
+    brief:
+      "Read the fictional breach log template. Find what the bakery must record and recover the flag.",
+    hints: [
+      "UK GDPR asks the firm to keep an internal breach record.",
+      "The flag is on the record line.",
+    ],
+    impact: "Without a breach record the firm cannot show what happened or what it did.",
+    fix: "Record every personal data breach, including ones that are not reported to the ICO.",
+    labPath: "/lab/gdpr-record",
+  },
+  {
+    id: "gdpr-notify",
+    title: "Tell Customers",
+    category: "Defender",
+    difficulty: "Intermediate",
+    points: 175,
+    summary: "Decide when the bakery must tell affected customers.",
+    brief:
+      "Read the fictional notice note. Find when customers must be told and recover the flag.",
+    hints: [
+      "Tell people without undue delay if the risk to them is high.",
+      "The flag is on the customer notice line.",
+    ],
+    impact: "Customers who are not told cannot protect themselves after a leak.",
+    fix: "If the risk to people is high, tell them in plain language what happened and what to do.",
+    labPath: "/lab/gdpr-notify",
+  },
 ];
 
 const CHALLENGE_MAP = new Map(CHALLENGES.map((challenge) => [challenge.id, challenge]));
@@ -589,5 +743,5 @@ export function listPublicChallenges(solvedIds = new Set()) {
 }
 
 export function totalPossiblePoints() {
-  return CHALLENGES.reduce((sum, challenge) => sum + challenge.points, 0) + 300;
+  return CHALLENGES.reduce((sum, challenge) => sum + challenge.points, 0) + 300 + 400;
 }

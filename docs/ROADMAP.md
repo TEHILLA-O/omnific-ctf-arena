@@ -26,13 +26,15 @@ Status: merged to main.
 
 ## Phase 3: story campaigns
 
-Status: current work on this pull request.
+Status: merged to main.
 
 1. One fake breached company investigated end to end.
 2. A timeline of events the player reconstructs.
 3. A written incident report at the end of the campaign.
 
 ## Phase 4: defender tracks
+
+Status: current work on this pull request.
 
 1. Controls mapped to Cyber Essentials.
 2. UK GDPR breach steps for a small firm.

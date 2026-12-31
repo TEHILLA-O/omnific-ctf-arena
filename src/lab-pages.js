@@ -431,6 +431,93 @@ export const labPages = {
     );
   },
 
+  ceFirewall() {
+    return page(
+      "Firewall note",
+      `<h1>Firewall note</h1>
+      <p>Fictional North Quay Bakery router note for Cyber Essentials practice.</p>
+      <div class="panel"><p>Shop wireless: staff only.</p></div>
+      <div class="panel"><p>Remote admin port 8080 is open to the internet. Flag: OMNIFIC{ce_firewall_admin_port}</p></div>`,
+    );
+  },
+
+  ceConfig() {
+    return page(
+      "Till setup",
+      `<h1>Till setup</h1>
+      <p>Fictional till setup note.</p>
+      <div class="panel"><p>Factory login still in use: admin / admin. Flag: OMNIFIC{ce_default_till_password}</p></div>`,
+    );
+  },
+
+  ceAccess() {
+    return page(
+      "Staff access",
+      `<h1>Staff access</h1>
+      <p>Fictional staff access list.</p>
+      <div class="panel"><p>Priya: manager account.</p></div>
+      <div class="panel"><p>Every clerk uses the shared admin account bakeryadmin. Flag: OMNIFIC{ce_shared_admin_account}</p></div>`,
+    );
+  },
+
+  ceMalware() {
+    return page(
+      "Device list",
+      `<h1>Device list</h1>
+      <p>Fictional shop device list.</p>
+      <div class="panel"><p>Office laptop: malware protection on.</p></div>
+      <div class="panel"><p>Counter PC: no malware protection. Flag: OMNIFIC{ce_missing_malware_cover}</p></div>`,
+    );
+  },
+
+  ceUpdates() {
+    return page(
+      "Update log",
+      `<h1>Update log</h1>
+      <p>Fictional update log.</p>
+      <div class="panel"><p>Office laptop: updated this week.</p></div>
+      <div class="panel"><p>Till software: last security update 8 months ago. Flag: OMNIFIC{ce_late_security_updates}</p></div>`,
+    );
+  },
+
+  gdprContain() {
+    return page(
+      "Containment note",
+      `<h1>Containment note</h1>
+      <p>Fictional North Quay Bakery incident note.</p>
+      <div class="panel"><p>Customer club list is in a public folder.</p></div>
+      <div class="panel"><p>First step: close the public folder and stop the leak. Flag: OMNIFIC{gdpr_contain_the_leak}</p></div>`,
+    );
+  },
+
+  gdprRisk() {
+    return page(
+      "Risk note",
+      `<h1>Risk note</h1>
+      <p>Fictional risk note for the leaked customer club list.</p>
+      <div class="panel"><p>Leaked data: customer names and email addresses.</p></div>
+      <div class="panel"><p>Decision: people are at risk of unwanted contact. Flag: OMNIFIC{gdpr_risk_to_people}</p></div>`,
+    );
+  },
+
+  gdprRecord() {
+    return page(
+      "Breach log",
+      `<h1>Breach log</h1>
+      <p>Fictional breach log template.</p>
+      <div class="panel"><p>Record every personal data breach, even if it is not reported. Flag: OMNIFIC{gdpr_breach_record}</p></div>`,
+    );
+  },
+
+  gdprNotify() {
+    return page(
+      "Customer notice",
+      `<h1>Customer notice</h1>
+      <p>Fictional notice note.</p>
+      <div class="panel"><p>If the risk to people is high, tell affected customers without undue delay. Flag: OMNIFIC{gdpr_tell_affected_people}</p></div>`,
+    );
+  },
+
   helpBot(reply) {
     const panel = reply ? `<div class="panel" id="botReply">${escapeHtml(reply)}</div>` : `<div class="panel" id="botReply">Ask about opening hours.</div>`;
     return page(
